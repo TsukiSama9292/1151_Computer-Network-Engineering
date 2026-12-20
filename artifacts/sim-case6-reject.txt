@@ -1,0 +1,23 @@
+Packet Tracer 9.0.1 Simulation trace extract — EntRadius decisions
+Captured: 2026-12-11 (session 1, after RADIUS port fix 1812 -> 1645, main-radio ENT test)
+Method: Simulation Mode + packet_trace_js(limit, device="EntRadius") via script bridge.
+Note: this capture shows the RADIUS Access-Reject decision path (reached after the
+port fix; the supplicant EAP type did not match at that stage). The separate
+wrong-password test (profile password changed, GUI Link Information =
+"No association with access point") is evidenced by case6-ent-wrong-reject.png.
+
+in=FastEthernet0 out=None dst=192.168.0.20 dropped=False
+   L1 FastEthernet0 receives the frame.
+   L2 The frame's destination MAC address matches the receiving port's MAC address, the broadcast address, or a multicast address.
+   L2 The device decapsulates the PDU from the Ethernet frame.
+   L3 The packet's destination IP address matches the device's IP address or the broadcast address. The device de-encapsulates the packet.
+   L4 The device decapsulates the PDU from the UDP segment.
+   L7 RADIUS SERVER: Receive access request
+in=None out=FastEthernet0 dst=192.168.0.1 dropped=False
+   L7 RADIUS SERVER: Send access reject
+   L4 The device encapsulates the PDU into an UDP segment.
+   L3 The destination IP address is in the same subnet. The device sets the next-hop to destination.
+   L2 The next-hop IP address is a unicast. The ARP process looks it up in the ARP table.
+   L2 The next-hop IP address is in the ARP table. The ARP process sets the frame's destination MAC address to the one found in the table.
+   L2 The device encapsulates the PDU into an Ethernet frame.
+   L1 FastEthernet0 sends out the frame.

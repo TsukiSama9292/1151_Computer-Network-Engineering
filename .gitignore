@@ -1,0 +1,26 @@
+# Local-only media / evidence binaries (never uploaded)
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.pkt
+*.pka
+*.pdf
+*.pptx
+*.docx
+__pycache__/
+*.pyc
+*.wt/
+.DS_Store
+audio/

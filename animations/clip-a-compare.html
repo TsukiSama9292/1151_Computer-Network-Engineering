@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>片段 A：三種 Wi-Fi 安全模式比較</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1920px; height: 1080px; background: #0b1020; color: #e8ecf8;
+         font-family: "Noto Sans TC", sans-serif; overflow: hidden; position: relative; }
+  .wrap { padding: 56px 72px; }
+  h1 { font-size: 56px; letter-spacing: 2px; }
+  h1 .sub { color: #7ea2ff; font-size: 30px; letter-spacing: 6px; margin-left: 18px; }
+  .cards { display: flex; gap: 28px; margin-top: 40px; }
+  .card { flex: 1; border-radius: 20px; padding: 30px 28px; min-height: 380px;
+          border: 2px solid #2a3a66; background: #111a33; }
+  .card.open { border-color: #ff5a5a; }
+  .card.psk { border-color: #ffb84f; }
+  .card.ent { border-color: #3ddc84; }
+  .card h2 { font-size: 38px; margin-bottom: 6px; }
+  .card .en { color: #9fb4ff; font-size: 22px; margin-bottom: 22px; }
+  .card li { font-size: 27px; line-height: 1.55; margin-left: 26px; color: #d7def5; }
+  .card li b { color: #fff; }
+  .flow { display: flex; align-items: center; gap: 18px; margin-top: 44px; }
+  .step { flex: 1; text-align: center; border-radius: 16px; padding: 22px 10px;
+          background: #16224a; border: 2px solid #4f7cff; font-size: 30px; }
+  .step small { display: block; font-size: 20px; color: #9fb4ff; margin-top: 6px; }
+  .arrow { font-size: 44px; color: #7ea2ff; }
+  .note { margin-top: 30px; font-size: 26px; color: #9fb4ff; }
+  .note b { color: #ffd76a; }
+  .badge { position: absolute; right: 72px; top: 56px; font-size: 22px; color: #5f76b8;
+           border: 1px solid #2a3a66; border-radius: 999px; padding: 8px 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>三種 Wi-Fi 安全模式<span class="sub">OPEN · PERSONAL · ENTERPRISE</span></h1>
+  <div class="badge">1151 期末報告 · 概念片段 A</div>
+  <div class="cards">
+    <div class="card open">
+      <h2>Open Wi-Fi</h2><div class="en">開放網路</div>
+      <ul>
+        <li><b>驗證：無</b> — 任何人可關聯</li>
+        <li><b>加密：無</b> — 流量明文傳輸</li>
+        <li>適用：咖啡店、公開熱點</li>
+        <li>風險：旁聽、冒名、無身分區分</li>
+      </ul>
+    </div>
+    <div class="card psk">
+      <h2>WPA2-Personal</h2><div class="en">WPA2-PSK · 家庭常用</div>
+      <ul>
+        <li><b>驗證：共用密碼</b> — 全網同一 PSK</li>
+        <li><b>加密：AES-128（CCMP）</b> — 密碼對了才建立金鑰</li>
+        <li>適用：家庭、少量裝置</li>
+        <li>風險：密碼外洩＝全網失守</li>
+      </ul>
+    </div>
+    <div class="card ent">
+      <h2>WPA2-Enterprise</h2><div class="en">802.1X + RADIUS</div>
+      <ul>
+        <li><b>驗證：每人獨立帳號</b> — 由 RADIUS 核對</li>
+        <li><b>加密：AES-128（CCMP）</b> — Accept 後派生工作階段金鑰</li>
+        <li>適用：學校、企業</li>
+        <li>可稽核、可撤銷單一帳號</li>
+      </ul>
+    </div>
+  </div>
+  <div class="flow">
+    <div class="step">身分驗證<small>Authentication：你是誰？</small></div>
+    <div class="arrow">→</div>
+    <div class="step">金鑰派生<small>Key Derivation：產生本次金鑰</small></div>
+    <div class="arrow">→</div>
+    <div class="step">流量加密<small>Encryption：之後才加密傳輸</small></div>
+  </div>
+  <div class="note">關鍵：<b>驗證成功是加密的前提</b>；沒有驗證（Open WiFi）就沒有金鑰，也就沒有加密保護。</div>
+</div>
+</body>
+</html>

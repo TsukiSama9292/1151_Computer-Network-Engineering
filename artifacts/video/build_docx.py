@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Build the Word report (.docx) from the verified deliverables.
+
+Mirrors the deck + film: topic, six cases mapped to sub-questions
+1-a/1-b/1-c, 2-a/2-b, 3-a, 4, addressing table, verification matrix
+with film timestamps, WLC stack description, and disclosed limits.
+Run with cosy-venv python: ~/tts-work/cosy-venv/bin/python build_docx.py
+"""
+from __future__ import annotations
+
+import pathlib
+
+from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.ns import qn
+from docx.shared import Pt, RGBColor
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+OUT = ROOT / "artifacts" / "wifi-security-1151-report.docx"
+
+
+def set_font(run, size=11, bold=False, color=None):
+    run.font.size = Pt(size)
+    run.font.bold = bold
+    run.font.name = "Noto Sans CJK TC"
+    run._element.rPr.rFonts.set(qn("w:eastAsia"), "Noto Sans CJK TC")
+    if color:
+        run.font.color.rgb = color
+
+
+def para(doc, text, size=11, bold=False, align=None, color=None):
+    p = doc.add_paragraph()
+    if align is not None:
+        p.alignment = align
+    r = p.add_run(text)
+    set_font(r, size=size, bold=bold, color=color)
+    return p
+
+
+def heading(doc, text, level=1):
+    h = doc.add_heading(level=level)
+    h.clear()
+    r = h.add_run(text)
+    set_font(r, size=18 if level == 1 else 14, bold=True,
+             color=RGBColor(0x1F, 0x7A, 0x6D))
+    return h
+
+
+def bullets(doc, items: list[str]):
+    for item in items:
+        p = doc.add_paragraph(style="List Bullet")
+        p.clear()
+        r = p.add_run(item)
+        set_font(r, size=11)
+
+
+def table(doc, headers: list[str], rows: list[list[str]]):
+    t = doc.add_table(rows=1, cols=len(headers))
+    t.style = "Table Grid"
+    for i, h in enumerate(headers):
+        cell = t.rows[0].cells[i]
+        cell.text = ""
+        r = cell.paragraphs[0].add_run(h)
+        set_font(r, size=10, bold=True)
+    for row in rows:
+        cells = t.add_row().cells
+        for i, val in enumerate(row):
+            cells[i].text = ""
+            r = cells[i].paragraphs[0].add_run(val)
+            set_font(r, size=10)
+    return t
+
+
+def main() -> int:
+    doc = Document()
+    style = doc.styles["Normal"]
+    style.font.name = "Noto Sans CJK TC"
+    style.font.size = Pt(11)
+    for sec in doc.sections:
+        sec.top_margin = sec.bottom_margin = Pt(54)
+        sec.left_margin = sec.right_margin = Pt(63)
+
+    para(doc, "1151 電腦網路工程期末報告", size=20, bold=True,
+         align=WD_ALIGN_PARAGRAPH.CENTER)
+    para(doc, "Wi-Fi 安全性如何運作？", size=16, bold=True,
+         align=WD_ALIGN_PARAGRAPH.CENTER)
+    para(doc, "國立宜蘭大學｜115 學年度 第一學期｜人工智慧碩一 林宣佑｜"
+              "教師：郭芳璋老師", align=WD_ALIGN_PARAGRAPH.CENTER)
+    para(doc, "語音：CosyVoice3 克隆合成｜程式：Muse Ember 1.1 × OpenCode"
+              "（X11 GUI 操作）｜成片：wifi-security-1151-cleanrebuilt.mp4（305.7 秒）",
+         align=WD_ALIGN_PARAGRAPH.CENTER)
+
+    heading(doc, "摘要", 1)
+    para(doc, "本報告以 Packet Tracer 9.0.1 自空白畫布完整重建六個案例，"
+              "每案在鏡頭前完成新增裝置、接線、設定、關聯、ping 與存檔，"
+              "交付六份乾淨 .pkt 與一支 1080p 成片。四道小題的對應如下："
+              "1-a Open、1-b PSK 正確、1-c PSK 錯誤；2-a alice、2-b bob、"
+              "3-a 企業錯誤密碼；4 驗證與加密的先後關係。")
+
+    heading(doc, "一、Open Wi-Fi（小題 1-a）與 WPA2-Personal（小題 1-b、1-c）", 1)
+    bullets(doc, [
+        "1-a：OpenAP＋筆電＋伺服器自空白畫布建置，不設密碼與加密；"
+        "筆電直接關聯、DHCP 取得 192.168.20.100–110、ping 伺服器 4 Reply。",
+        "1-b：HomeRouter 建立 HOME-WIFI-1151（WPA2-PSK/AES），"
+        "筆電以正確密碼關聯、取得 192.168.10.100–110、ping 4 Reply。",
+        "1-c：同設定改錯密碼後無法關聯、僅得 169.254.x.x、ping 全逾時。",
+        "結論（1-a/1-b/1-c）：Open 無驗證無加密；Personal 驗證通過才派生金鑰並加密，密碼錯在驗證階段即失敗。",
+    ])
+
+    heading(doc, "二、WPA2-Enterprise（小題 2-a、2-b、3-a）", 1)
+    bullets(doc, [
+        "堆疊：WLC 2504＋LAP 3702i＋Catalyst 3560＋Server-PT（RADIUS AAA）＋筆電；"
+        "Switch Fa0/1、Fa0/3 為 trunk（native VLAN100、allowed 30,100），Fa0/5 access VLAN20。",
+        "2-a：alice 經 802.1X 關聯 ENT-WIFI-1151（WPA2-Enterprise），取得 192.168.30.10，ping 4 Reply。",
+        "2-b：bob 獨立帳密同樣成功；伺服器同時存在 alice 與 bob，可單獨撤銷。",
+        "3-a：錯誤密碼經 RADIUS 拒絕，No association、無有效 IP、ping 全逾時。",
+        "結論（2-a/2-b/3-a）：每人獨立帳號、RADIUS 集中 AAA；Accept 才放行並派生金鑰，Reject 直接拒絕。",
+    ])
+
+    heading(doc, "三、驗證與加密的關係（小題 4）", 1)
+    para(doc, "順序是先驗證身分，成功後才派生本次連線的金鑰，金鑰有了才有加密。"
+              "沒有驗證就沒有金鑰，也就沒有加密保護（1-a）；共用密碼能加密但無法"
+              "區分身分（1-b、1-c）；每人帳號使金鑰來源綁定個人（2-a、2-b）；"
+              "驗證失敗則無金鑰、無加密（3-a）。")
+
+    heading(doc, "四、位址與設定總表", 1)
+    table(doc, ["網路", "位址段", "DHCP 來源", "案例"], [
+        ["Home", "192.168.10.0/24", "HomeRouter 池 .100–110", "1-b、1-c"],
+        ["Open", "192.168.20.0/24", "OpenServer 池 .100–110", "1-a"],
+        ["管理網", "192.168.100.0/24", "Switch MGMT 池 .11–20", "2-a、2-b、3-a"],
+        ["VLAN30", "192.168.30.0/24", "Switch VLAN30 池 .10–20", "2-a、2-b、3-a"],
+        ["RADIUS", "172.31.1.0/24", "靜態 172.31.1.254", "2-a、2-b、3-a"],
+    ])
+    para(doc, "關鍵值：WLC 管理 192.168.100.2、vlan30 192.168.30.2；"
+              "RADIUS 172.31.1.254:1812，shared secret 與使用者密碼分開；"
+              "帳號 alice、bob 為 lab demo。", size=10)
+
+    heading(doc, "五、六案驗證矩陣", 1)
+    table(doc, ["小題", "案例", "成片時間戳", "結果", "乾淨檔案"], [
+        ["1-a", "Open 成功", "00:59", "✓ 關聯、ping Successful", "case1-open.pkt"],
+        ["1-b", "PSK 正確", "01:23", "✓ DHCP、ping 4 Reply", "case2-psk-correct.pkt"],
+        ["1-c", "PSK 錯誤", "01:49", "✗ No association", "case3-psk-wrong.pkt"],
+        ["2-a", "Alice", "02:28", "✓ 192.168.30.10、ping 4 Reply", "case4-enterprise-alice.pkt"],
+        ["2-b", "Bob", "03:15", "✓ VLAN30、ping 4 Reply", "case5-enterprise-bob.pkt"],
+        ["3-a", "企業錯誤密碼", "03:43", "✗ No association、ping 全逾時", "case6-enterprise-wrong.pkt"],
+    ])
+
+    heading(doc, "六、限制與揭露", 1)
+    bullets(doc, [
+        "WLC internal DHCP pool 與 LAP Primary Controller 兩欄位：PT 9.0.1 GUI 在新鮮頁面無法寫入，已離線修復存檔並於各結論文件揭露；錄影未更動，runtime 租約來自 Switch VLAN30 池（D-ENT-1 A）。",
+        "Simulation 的 Access-Accept／Access-Reject 幀未拍到事件列；以 LinkInfo＋IP＋ping 為準，結論句已在口播說明。",
+        "成片採窗口選段（設定段加速保留、證據段低速），點擊維持即時速度，等待死空氣已去除。",
+        "ffmpeg 呼叫已設上限（8 GiB 位址空間、最多 4 線程、逐段合成），避免 OOM。投影片每頁轉場為 cut（無淡出效果）。",
+    ])
+
+    heading(doc, "七、結論", 1)
+    para(doc, "驗證是加密的門票：Open（1-a）無門，Personal（1-b、1-c）以共用密碼守門，"
+              "Enterprise（2-a、2-b、3-a）以每人帳號經 RADIUS 集中驗證。先驗證、再派生金鑰、"
+              "才加密 — 這是家庭 Wi-Fi 與企業 Wi-Fi 的根本差異。謝謝收看。")
+
+    doc.save(str(OUT))
+    print(f"saved {OUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,47 @@
+CosyVoice3 實際輸入稿（與 script.txt 顯示稿的差異僅為讀音修正）：
+- 金鑰 → 金要（金鑰正確讀音 jīn yào；同音字合成，鑰 為罕用 token 模型直接讀會念錯；字幕仍寫金鑰）
+- 位元 → 比特（模型對位元讀不穩；字幕寫 AES-128 一百二十八位元）
+- WPA2-Personal/Enterprise → WPA two Personal/Enterprise（two 為英文數字寫法）
+- 802.1X → 八零二點一 X；Wi-Fi → WiFi；Access-Accept → Access Accept（空格）；Access-Reject → Access Reject
+- CosyVoice3 → CosyVoice 三；Muse Ember 1.1 → Muse Ember 一點一；115 學年度 → 一百一十五學年度
+- 台灣讀音同音字（與顯示稿不同）：企業→企業（qì yè，葉=yè)、足夠→足夠（zú gòu，族=zú、夠=gòu 同字）；期末→旗末（qí mò，使用者實聽載體後選定，字幕仍寫期末）；S0 依使用者要求刪「一百一十五學年度第一學期，」與「開課系所是電子工程學系，」兩句，學校後直接講教師（僅口播/字幕，投影片片頭資訊不動）
+- 合成改用使用者本人聲音克隆：inference_zero_shot，範例為使用者重錄
+  三段中的第三段原始音軌僅轉格式（voiceclone2/prompt-part3-original.wav，
+  24kHz 單聲道，不剪輯不清除；三段合併範例在 6GB GPU 上對長句 OOM，
+  故用單段範例）。instruct2 實聽「油腔滑調」且音色被推高（使用者
+  2026-12-12 驗證後否決）；後製僅原版停頓分級塑形＋loudnorm（氣聲窗
+  清除版經使用者實聽卡頓，已撤回，見 cues.md）；
+  詞組界壓縮至約 0.16 秒），並以動態壓縮＋loudnorm 正規化響度，段落間加 0.6 秒延遲
+
+[S0]
+大家好，我是林宣佑的 AI 助手，這支影片是電腦網路工程旗末報告，由人工智慧碩一的林宣佑同學製作。學校是國立宜蘭大學，教師是郭芳璋老師。語音由 CosyVoice 三合成，程式使用 Muse Ember 一點一 與 OpenCode，Muse Ember 透過 Shell 以 Linux X11 指令控制電腦桌面。本片題目是：WiFi 安全性如何運作？
+
+[S1]
+本題核心概念包括 Open WiFi、WPA two Personal、WPA two Enterprise、八零二點一 X 與 RADIUS。操作目標是理解無線網路的身分驗證與加密機制，以及家庭 WiFi 與企業 WiFi 的安全性差異。建議實驗共有五步：建立 Open WiFi 並測試連線、設定 WPA two Personal、比較正確與錯誤密碼、使用 WLC 或 AP 與 RADIUS 建立 WPA two Enterprise、測試不同帳號的驗證結果。影片必須回答四個問題，以下逐一說明。
+
+[S2]
+這是統整頁，畫面上列出本片要講的全部內容。第一題，Open WiFi 與 WPA two Personal 有什麼不同？第二題，WPA two Personal 與 WPA two Enterprise 有何差異？第三題，RADIUS Server 的用途是什麼？第四題，WiFi 身分驗證與流量加密有什麼關係？接下來逐題說明，最後再回到這一頁逐項回顧。
+
+[S3]
+第一題，Open WiFi 與 WPA two Personal 有什麼不同？Open WiFi 沒有驗證也沒有加密，任何人都能連線，流量是明文的。WPA two Personal 使用共用密碼，密碼正確才能建立金要，並用一百二十八比特的 AES 加密。所以差別在於：有沒有驗證、有沒有加密保護。
+
+[S4]
+先看實測。案例一的 Open WiFi 不需要密碼就完成關聯，設定靜態位址後 ping 伺服器成功，PDU 清單顯示 Successful。案例二以正確的家庭密碼連線，取得位址並成功 ping 通咋道。
+
+[S5]
+接著看正確密碼的 ping 過程：筆電送出四個封包，四個都有回覆，遺失率為零，代表密碼正確後不僅關聯成功，加密通道也能正常傳輸。
+
+[S6]
+再看錯誤密碼的 ping：案例三改錯密碼後無法關聯，ping 四次全部逾時，遺失率百分之百。這說明 WPA two Personal 的密碼同時負責驗證與金要建立，密碼錯就在驗證階段失敗。
+
+[S7]
+第二題，WPA two Personal 與 WPA two Enterprise 有何差異？Personal 讓全區共用一組密碼；在企業模式中，每個人有自己的帳號，由 AP 轉送給 RADIUS 伺服器核對。差別在於密碼是共用還是每人獨立，以及能否中央管理、撤銷與稽核。
+
+[S8]
+第三題，RADIUS 伺服器的用途是什麼？RADIUS 是集中式 AAA：驗證帳密、依策略授權、記錄連線。AP 與 RADIUS 以共享密鑰互信，這與使用者密碼不同。成功時回傳 Access Accept，AP 才允許關聯並派生金要；錯誤時回傳 Access Reject。實測中 alice 與 bob 各自以獨立帳號成功連線並 ping 通 RADIUS 伺服器，錯誤密碼則被拒絕、無法關聯。
+
+[S9]
+第四題，WiFi 身分驗證與流量加密有什麼關係？順序是先驗證你是誰，成功後才派生這次連線的金要，接著才有加密。沒有驗證就沒有金要，也就沒有加密保護。家庭用共用密碼足夠但要用長密碼，企業則用獨立帳號加中央伺服器才能稽核與撤銷。
+
+[S10]
+最後回到統整頁逐項回顧：第一，Open WiFi 無驗證無加密；WPA two Personal 以共用密碼驗證並加密。第二，Enterprise 改用每人獨立帳號，由 RADIUS 中央驗證。第三，RADIUS 負責驗證、授權與記錄，Accept 才放行、Reject 即拒絕。第四，驗證成功才派生金要，加密隨之而來。這就是家庭 WiFi 與企業 WiFi 的根本差異。謝謝收看。
