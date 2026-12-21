@@ -114,7 +114,18 @@ def limit_ffmpeg(cmd: list[str]) -> list[str]:
 def encode_segment(src: pathlib.Path, kind: str, narr: pathlib.Path,
                    target: float, out: pathlib.Path,
                    work: pathlib.Path, name: str = "") -> None:
-    audio = (f"[1:a]apad,atrim=end={target:.3f},aresample=48000,"
+    # Trim long hissy lead-in of the narration wav and delay back
+    # by the same amount (net timing unchanged, room-tone hiss
+    # during the pause removed); 80ms fades smooth segment joins.
+    _iv = _speech_intervals(narr)
+    _lead_ms = int(max(0.0, (_iv[0][0] - 0.12)) * 1000) if _iv else 0
+    _gate = (f"silenceremove=start_periods=1:start_threshold=-40dB:"
+             f"start_silence=0.12,adelay={_lead_ms},"
+             if _lead_ms > 0 else "")
+    audio = (f"[1:a]{_gate}apad,"
+             f"afade=t=in:st=0:d=0.08,"
+             f"afade=t=out:st={max(0.0, target - 0.08):.3f}:d=0.08,"
+             f"atrim=end={target:.3f},aresample=48000,"
              f"aformat=channel_layouts=stereo[aout]")
     enc = ["-c:v", "libx264", "-crf", "18", "-preset", "medium",
            "-pix_fmt", "yuv420p", "-r", "30",
