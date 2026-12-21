@@ -604,17 +604,20 @@ def configure_server_static(name: str, ip: str, mask: str, gateway: str) -> None
 
 # DHCP panel raw coordinates inside the 700x680 server device window
 # (Services > DHCP) at the PT 9.0.1 1920x1080 layout.
-DHCP_POOL_NAME = (1150, 313)
-DHCP_GATEWAY = (1150, 343)
-DHCP_DNS = (1150, 374)
-DHCP_START = [(927, 401), (1030, 401), (1131, 401), (1231, 401)]
-DHCP_MASK = [(927, 431), (1030, 431), (1131, 431), (1231, 431)]
-DHCP_MAX = (1160, 461)
-DHCP_ADD = (852, 551)
-DHCP_SAVE = (1022, 551)
-DHCP_REMOVE = (1192, 551)
-DHCP_ON = (1087, 280)
-DHCP_FIRST_ROW = (800, 637)
+# Measured live on the 700x680 Services>DHCP panel (2026-12-21); the
+# previous values sat 15-28px below every field/button (same drift
+# family as the WLC Management panel), so no pool edit ever landed.
+DHCP_POOL_NAME = (1146, 303)
+DHCP_GATEWAY = (1146, 328)
+DHCP_DNS = (1146, 355)
+DHCP_START = [(900, 384), (1012, 384), (1118, 384), (1222, 384)]
+DHCP_MASK = [(900, 411), (1012, 411), (1118, 411), (1222, 411)]
+DHCP_MAX = (1146, 438)
+DHCP_ADD = (850, 523)
+DHCP_SAVE = (1022, 523)
+DHCP_REMOVE = (1187, 523)
+DHCP_ON = (1075, 272)
+DHCP_FIRST_ROW = (800, 599)
 
 
 def configure_server_dhcp(name: str, pool_name: str, gateway: str, dns: str,
@@ -1779,7 +1782,10 @@ def wlc_login_if_needed(user: str = "admin", password: str = "Admin1151",
     while the WLC web server reboots after wizard/interface changes.
     """
     for attempt in range(attempts):
-        _browser_nav(f"{WLC_BASE}/", wait=3.5)
+        # PT browser renders the login page slowly (~10s measured);
+        # scanning at 3.5s always missed the lime button and each
+        # re-navigation aborted the previous load.
+        _browser_nav(f"{WLC_BASE}/", wait=10.0)
         nodes = ap.visible_nodes()
         logins = [n for n in nodes
                   if n["role"] == "push button" and n["name"] == "Login"]
@@ -1895,12 +1901,15 @@ def wlc_wizard(system_name: str, mgmt_ip: str, mask: str, gateway: str,
     _fill_raw(1003, 717, secret)
     wheel_scroll(950, 700, clicks=5, down=True)
     sleep(0.8)
-    xt.click(1115, 727, settle=2.0)
-    xt.click(1115, 749, settle=2.0)
+    # Measured live (grey-button pixel bands): step2 Next y680-718,
+    # step3 Next y728-766, confirm Apply y736-774. The old 727/749
+    # pair missed step2 Next by ~9px and never reached Apply.
+    xt.click(1109, 699, settle=2.0)  # step2 Next
+    xt.click(1115, 747, settle=2.0)  # step3 Next
     wheel_scroll(960, 650, clicks=8, down=True)
     sleep(0.8)
-    xt.click(1119, 751, settle=1.5)
-    xt.click(1063, 505, settle=3.0)
+    xt.click(1115, 755, settle=1.5)  # Apply on confirm page
+    xt.click(1063, 505, settle=3.0)  # OK on reboot confirmation dialog
     # WLC reboots after wizard Apply: wait only until the login form
     # or dashboard responds (poll inside wlc_login_if_needed), with a
     # short settle instead of a fixed 20 s dead wait.
@@ -1910,7 +1919,7 @@ def wlc_wizard(system_name: str, mgmt_ip: str, mask: str, gateway: str,
 
 def _recover_wlc_session(url: str) -> None:
     """Navigate, recovering from PT WLC 'Request Timeout' / expired login."""
-    _browser_nav(url, wait=2.5)
+    _browser_nav(url, wait=7.0)
     names = [n["name"] for n in ap.visible_nodes()
              if 600 < n["cx"] < 1400 and 240 < n["cy"] < 860]
     timed_out = any("Request Timeout" in nm or "Server Reset Connection" in nm
@@ -1921,7 +1930,7 @@ def _recover_wlc_session(url: str) -> None:
         log(f"WLC session recovery for {url} (timeout={timed_out})")
         sleep(6.0)
         wlc_login_if_needed()
-        _browser_nav(url, wait=2.5)
+        _browser_nav(url, wait=7.0)
 
 
 def _open_interface_edit(iface_name: str) -> None:
@@ -1932,7 +1941,7 @@ def _open_interface_edit(iface_name: str) -> None:
     if not links:
         sleep(8.0)
         wlc_login_if_needed()
-        _browser_nav(url, wait=2.5)
+        _browser_nav(url, wait=7.0)
         links = [n for n in ap.visible_nodes()
                  if n["role"] == "link" and n["name"].strip() == iface_name]
     if not links:
