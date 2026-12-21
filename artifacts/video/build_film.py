@@ -270,6 +270,8 @@ def build_srt(timeline: dict[str, tuple[float, float]],
     # ranges of each narration wav), not wall-clock proportion: the
     # old char-proportional layout drifted early by every inter-
     # sentence pause (~0.27s each), so later cues preceded speech.
+    # Final timing is then refined per-cue by align_srt.py (ASR
+    # word timestamps) — run it after every film rebuild.
     narr_by_name = {name: NARR / narr for name, _k, _s, narr in SEGMENTS}
     cues: list[str] = []
     idx = 1

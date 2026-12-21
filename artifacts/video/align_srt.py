@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""Align SRT cues to actual speech via SenseVoice ASR timestamps.
+
+Run with the CosyVoice venv (has sherpa-onnx):
+    ~/tts-work/cosy-venv/bin/python align_srt.py [--check]
+
+For each film segment, ASR the narration wav (token timestamps),
+DP-align the concatenated cue texts to the ASR character stream,
+then rewrite each cue to start 0.15s before its first spoken
+character and end shortly after its last one. Prints per-segment
+offset statistics (cue_start - spoken_start) before rewriting.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+import sys
+
+import numpy as np
+import sherpa_onnx
+import soundfile as sf
+
+try:
+    from opencc import OpenCC
+
+    s2t = OpenCC("s2t")
+
+    def _to_trad(text: str) -> str:
+        return s2t.convert(text)
+except Exception:  # DP alignment tolerates s/t mismatch via substitutions
+    def _to_trad(text: str) -> str:
+        return text
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+SRT = ROOT / "artifacts" / "wifi-security-1151-cleanrebuilt.srt"
+TIMESTAMPS = HERE / "timestamps.json"
+NARR = HERE / "narration"
+MDIR = pathlib.Path(
+    "/home/user/tts-work/asr/"
+    "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09")
+SEG_WAV = {"S0": "s0.wav", "S1": "s1.wav", "C1": "c1.wav",
+           "C2": "c2.wav", "C3": "c3.wav", "B1": "b1.wav",
+           "C4": "c4.wav", "C5": "c5.wav", "C6": "c6.wav",
+           "B2": "b2.wav", "S-OUT": "s-out.wav"}
+CANON = {"鑰": "要"}
+
+rec = sherpa_onnx.OfflineRecognizer.from_sense_voice(
+    tokens=str(MDIR / "tokens.txt"), model=str(MDIR / "model.int8.onnx"),
+    num_threads=4, sample_rate=16000, feature_dim=80,
+    decoding_method="greedy_search", debug=False, provider="cpu",
+    language="auto", use_itn=True)
+
+
+def asr_chars(wav: pathlib.Path) -> tuple[list[str], list[float]]:
+    samples, sr = sf.read(str(wav), always_2d=False)
+    if samples.ndim > 1:
+        samples = samples[:, 0]
+    if sr != 16000:
+        n = int(round(len(samples) * 16000 / sr))
+        samples = np.interp(np.linspace(0, len(samples) - 1, n),
+                            np.arange(len(samples)),
+                            samples).astype("float32")
+    stream = rec.create_stream()
+    stream.accept_waveform(16000, samples.astype("float32"))
+    rec.decode_stream(stream)
+    r = stream.result
+    chars: list[str] = []
+    times: list[float] = []
+    for tok, ts in zip(r.tokens, r.timestamps):
+        for ch in _to_trad(tok):
+            if ch.isspace() or ch in "，。！？；：、,.!?;:()（）-":
+                continue
+            chars.append(CANON.get(ch, ch.lower()))
+            times.append(float(ts))
+    return chars, times
+
+
+def norm_chars(text: str) -> list[str]:
+    out = []
+    for ch in text:
+        if ch.isspace() or ch in "，。！？；：、,.!?;:()（）-":
+            continue
+        out.append(CANON.get(ch, ch.lower()))
+    return out
+
+
+def dp_align(tts: list[str], asr: list[str]) -> dict[int, int]:
+    n, m = len(tts), len(asr)
+    D = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        D[i][0] = i
+    for j in range(1, m + 1):
+        D[0][j] = j
+    for i in range(1, n + 1):
+        Di, Dim = D[i], D[i - 1]
+        ti = tts[i - 1]
+        for j in range(1, m + 1):
+            cost = 0 if ti == asr[j - 1] else 1
+            Di[j] = min(Dim[j - 1] + cost, Dim[j] + 1, Di[j - 1] + 1)
+    mp: dict[int, int] = {}
+    i, j = n, m
+    while i > 0 or j > 0:
+        if i > 0 and j > 0 and D[i][j] == D[i - 1][j - 1] + (
+                0 if tts[i - 1] == asr[j - 1] else 1):
+            mp[i - 1] = j - 1
+            i -= 1
+            j -= 1
+        elif i > 0 and D[i][j] == D[i - 1][j] + 1:
+            i -= 1
+        else:
+            j -= 1
+    return mp
+
+
+def parse_ts(s: str) -> float:
+    h, m, rest = s.split(":")
+    sec, ms = rest.split(",")
+    return int(h) * 3600 + int(m) * 60 + int(sec) + int(ms) / 1000
+
+
+def fmt_ts(sec: float) -> str:
+    ms = int(round(sec * 1000))
+    h, ms = divmod(ms, 3600000)
+    m, ms = divmod(ms, 60000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+
+def main() -> int:
+    check_only = "--check" in sys.argv
+    timeline = json.loads(TIMESTAMPS.read_text(encoding="utf-8"))
+    blocks = [b for b in SRT.read_text(encoding="utf-8").strip().split(
+        "\n\n") if b.strip()]
+    cues = []
+    for b in blocks:
+        lines = b.splitlines()
+        m = re.match(r"(\d\d:\d\d:\d\d,\d+)\s-->\s(\d\d:\d\d:\d\d,\d+)",
+                     lines[1])
+        cues.append({"start": parse_ts(m.group(1)),
+                     "end": parse_ts(m.group(2)),
+                     "text": "\n".join(lines[2:])})
+    seg_names = list(timeline.keys())
+
+    def seg_of(t: float) -> str:
+        for name in seg_names:
+            if timeline[name]["start"] <= t < timeline[name]["end"] + 0.01:
+                return name
+        return seg_names[-1]
+
+    for name in seg_names:
+        seg_cues = [c for c in cues if seg_of(c["start"]) == name]
+        if not seg_cues:
+            continue
+        asr, atimes = asr_chars(NARR / SEG_WAV[name])
+        tts: list[str] = []
+        spans: list[tuple[int, int]] = []
+        for c in seg_cues:
+            nc = norm_chars(c["text"])
+            spans.append((len(tts), len(tts) + len(nc)))
+            tts.extend(nc)
+        mp = dp_align(tts, asr)
+        seg_start = timeline[name]["start"]
+        offsets = []
+        for c, (a, b) in zip(seg_cues, spans):
+            idxs = [mp[i] for i in range(a, b) if i in mp]
+            if not idxs:
+                continue
+            spoken0 = seg_start + atimes[min(idxs)]
+            spoken1 = seg_start + atimes[max(idxs)] + 0.25
+            c["spoken"] = (spoken0, spoken1)
+            offsets.append(c["start"] - spoken0)
+        if offsets:
+            print(f"{name}: cues={len(seg_cues)} aligned={len(offsets)} "
+                  f"offset min={min(offsets):+.2f}s "
+                  f"max={max(offsets):+.2f}s "
+                  f"mean={sum(offsets) / len(offsets):+.2f}s")
+        if not check_only:
+            prev_end = seg_start
+            for c in seg_cues:
+                if "spoken" in c:
+                    ns = max(prev_end, c["spoken"][0] - 0.15)
+                    ne = max(ns + 0.4, c["spoken"][1] + 0.2)
+                    c["new"] = (ns, ne)
+                    prev_end = ns
+    if check_only:
+        return 0
+    # final ends: next cue start (or segment end cap)
+    out_blocks = []
+    for i, c in enumerate(cues):
+        if "new" in c:
+            ns, ne = c["new"]
+            seg = seg_of(c["start"])
+            cap = timeline[seg]["end"]
+            if i + 1 < len(cues) and "new" in cues[i + 1]:
+                ne = min(ne, cues[i + 1]["new"][0])
+            ne = min(ne, cap)
+            if ne <= ns:
+                ne = ns + 0.4
+        else:
+            ns, ne = c["start"], c["end"]
+        out_blocks.append(f"{i + 1}\n{fmt_ts(ns)} --> {fmt_ts(ne)}\n"
+                          f"{c['text']}")
+    SRT.write_text("\n\n".join(out_blocks) + "\n", encoding="utf-8")
+    print(f"rewrote {SRT} ({len(cues)} cues)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
