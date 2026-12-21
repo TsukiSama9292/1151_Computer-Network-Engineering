@@ -221,7 +221,7 @@ def main() -> int:
         ("Case 1", "Open 成功", "01:04", FRAMES["c1"]),
         ("Case 2", "PSK 正確", "01:28", FRAMES["c2"]),
         ("Case 3", "PSK 錯誤", "01:53", FRAMES["c3"]),
-        ("Case 4", "Alice 成功", "02:30", FRAMES["c4"]),
+        ("Case 4", "Alice 成功", "02:31", FRAMES["c4"]),
         ("Case 5", "Bob 成功", "03:14", FRAMES["c5"]),
         ("Case 6", "企業錯誤密碼", "03:38", FRAMES["c6"]),
     ]
@@ -301,7 +301,7 @@ def main() -> int:
          "• WLC 2504＋LAP 3702i＋3560＋RADIUS\n"
          "• alice 經 802.1X 成功\n"
          "• 192.168.30.10、ping 4 Reply\n"
-         "• 成片 02:30", size=13)
+         "• 成片 02:31", size=13)
     rect(s, 10.05, 1.45, 2.68, 4.71)
     text(s, 10.3, 1.65, 2.2, 4.3,
          "Case 5｜bob\n"
@@ -358,7 +358,7 @@ def main() -> int:
          "✓ DHCP、ping 4 Reply", "case2-psk-correct.pkt"),
         ("Case 3", "PSK 錯誤", "HOME-WIFI-1151 + 錯誤密碼（01:53）",
          "✗ No association", "case3-psk-wrong.pkt"),
-        ("Case 4", "Alice", "ENT-WIFI-1151 + alice（02:30）",
+        ("Case 4", "Alice", "ENT-WIFI-1151 + alice（02:31）",
          "✓ 192.168.30.10、ping 4 Reply", "case4-enterprise-alice.pkt"),
         ("Case 5", "Bob", "ENT-WIFI-1151 + bob（03:14）",
          "✓ VLAN30、ping 4 Reply", "case5-enterprise-bob.pkt"),

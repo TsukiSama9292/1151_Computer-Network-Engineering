@@ -97,13 +97,17 @@ def dp_align(tts: list[str], asr: list[str]) -> dict[int, int]:
         Di, Dim = D[i], D[i - 1]
         ti = tts[i - 1]
         for j in range(1, m + 1):
-            cost = 0 if ti == asr[j - 1] else 1
+            # Substitution costs 2 > indel 1: prefer inserting an
+            # extra ASR token over shifting the whole alignment by
+            # one (the old cost-1 substitution cascaded after
+            # English/number tokens like "WPA two Personal").
+            cost = 0 if ti == asr[j - 1] else 2
             Di[j] = min(Dim[j - 1] + cost, Dim[j] + 1, Di[j - 1] + 1)
     mp: dict[int, int] = {}
     i, j = n, m
     while i > 0 or j > 0:
         if i > 0 and j > 0 and D[i][j] == D[i - 1][j - 1] + (
-                0 if tts[i - 1] == asr[j - 1] else 1):
+                0 if tts[i - 1] == asr[j - 1] else 2):
             mp[i - 1] = j - 1
             i -= 1
             j -= 1
@@ -227,20 +231,24 @@ def main() -> int:
                     prev_end = ns
     if check_only:
         return 0
-    # final ends: next cue start (or segment end cap)
+    # Final pass: monotonic starts, no overlaps (next cue never
+    # starts before the previous cue ends), capped at segment end.
     out_blocks = []
+    prev_end = 0.0
     for i, c in enumerate(cues):
         if "new" in c:
             ns, ne = c["new"]
-            seg = seg_of(c["start"])
-            cap = timeline[seg]["end"]
-            if i + 1 < len(cues) and "new" in cues[i + 1]:
-                ne = min(ne, cues[i + 1]["new"][0])
-            ne = min(ne, cap)
+            cap = timeline[seg_of(c["start"])]["end"]
+            ns = max(ns, prev_end)
+            ne = max(ns + 0.3, ne)
+            ne = min(ne, cap) if cap > ns else ns + 0.3
             if ne <= ns:
-                ne = ns + 0.4
+                ne = ns + 0.3
         else:
             ns, ne = c["start"], c["end"]
+            ns = max(ns, prev_end)
+            ne = max(ne, ns + 0.3)
+        prev_end = ne
         out_blocks.append(f"{i + 1}\n{fmt_ts(ns)} --> {fmt_ts(ne)}\n"
                           f"{c['text']}")
     SRT.write_text("\n\n".join(out_blocks) + "\n", encoding="utf-8")
