@@ -13,7 +13,7 @@ CosyVoice3 實際輸入稿（與 script2.txt 顯示稿的差異僅為讀音修�
 本片共有六個案例：第一，Open WiFi 不設密碼直接連線；第二與第三，WPA two Personal 使用家庭共用密碼，分別測試正確與錯誤密碼；第四到第六，改用企業級的無線控制器 WLC、輕量型存取點與 RADIUS 伺服器，以 WPA two Enterprise 加八零二點一 X 驗證，依序測試 alice、bob 兩個獨立帳號成功連線，以及錯誤密碼被拒絕。影片必須回答四個必答問題：Open WiFi 與 WPA two Personal 的不同、Personal 與 Enterprise 的差異、RADIUS 的用途，以及驗證與加密的關係。
 
 [C1]
-第一章，Open WiFi。畫面中從空白畫布新增存取點、筆電與伺服器並接線，不設定任何密碼與加密。筆電直接關聯到 SSID，取得 DHCP 位址後 ping 伺服器四次皆有回覆。結論：Open WiFi 沒有驗證也沒有加密，流量是明文的，任何人都能連線，這是第一題的左半邊。
+第一章，Open WiFi。畫面中從空白畫布新增存取點、筆電與伺服器並接線，不設定任何密碼與加密。筆電直接連線到 SSID，取得 DHCP 位址後 ping 伺服器四次皆有回覆。結論：Open WiFi 沒有驗證也沒有加密，流量是明文的，任何人都能連線，這是第一題的左半邊。
 
 [C2]
 第二章，WPA two Personal 正確密碼。畫面中用家用無線路由器建立 SSID，設定 WPA two PSK 與 AES 加密，筆電輸入正確的家庭密碼後關聯成功，取得位址並成功 ping，Link Information 顯示 WPA two Personal 與正確 IP。結論：密碼正確才能在驗證階段通過並派生金要，之後的流量以 AES 加密。

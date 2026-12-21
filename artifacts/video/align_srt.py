@@ -128,6 +128,22 @@ def fmt_ts(sec: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
+def split_long(text: str, limit: int = 18) -> list[str]:
+    """Split long cues at conjunction/comma boundaries near the
+    middle so names (alice/bob) appear when spoken, not a whole
+    sentence ahead."""
+    if len(text) <= limit:
+        return [text]
+    cands = [i for i, ch in enumerate(text)
+             if ch in "與和，、 " and 6 <= i <= len(text) - 6]
+    if not cands:
+        return [text]
+    i = min(cands, key=lambda k: abs(k - len(text) // 2))
+    head = text[:i + 1].rstrip()
+    tail = text[i + 1:].lstrip()
+    return split_long(head, limit) + split_long(tail, limit)
+
+
 def main() -> int:
     check_only = "--check" in sys.argv
     timeline = json.loads(TIMESTAMPS.read_text(encoding="utf-8"))
@@ -141,11 +157,28 @@ def main() -> int:
         cues.append({"start": parse_ts(m.group(1)),
                      "end": parse_ts(m.group(2)),
                      "text": "\n".join(lines[2:])})
+    # Expand long cues into sub-cues (initial times proportional;
+    # ASR alignment below assigns the real spoken times).
+    expanded = []
+    for c in cues:
+        parts = split_long(c["text"].replace("\n", ""))
+        if len(parts) == 1:
+            expanded.append(c)
+            continue
+        total = sum(len(x) for x in parts) or 1
+        t = c["start"]
+        for part in parts:
+            span = (c["end"] - c["start"]) * len(part) / total
+            expanded.append({"start": t, "end": t + span, "text": part})
+            t += span
+    cues = expanded
     seg_names = list(timeline.keys())
 
     def seg_of(t: float) -> str:
+        # Half-open intervals: a cue starting exactly at a boundary
+        # belongs to the NEXT segment (the previous ends there).
         for name in seg_names:
-            if timeline[name]["start"] <= t < timeline[name]["end"] + 0.01:
+            if timeline[name]["start"] <= t < timeline[name]["end"]:
                 return name
         return seg_names[-1]
 
@@ -161,6 +194,13 @@ def main() -> int:
             spans.append((len(tts), len(tts) + len(nc)))
             tts.extend(nc)
         mp = dp_align(tts, asr)
+        matched = sum(1 for i, j in mp.items()
+                      if i < len(tts) and tts[i] == asr[j])
+        ratio = matched / max(1, len(tts))
+        if ratio < 0.40:
+            print(f"{name}: WARNING alignment ratio {ratio:.2f} "
+                  f"— keeping unaligned times")
+            continue
         seg_start = timeline[name]["start"]
         offsets = []
         for c, (a, b) in zip(seg_cues, spans):
@@ -173,6 +213,7 @@ def main() -> int:
             offsets.append(c["start"] - spoken0)
         if offsets:
             print(f"{name}: cues={len(seg_cues)} aligned={len(offsets)} "
+                  f"match={ratio:.2f} "
                   f"offset min={min(offsets):+.2f}s "
                   f"max={max(offsets):+.2f}s "
                   f"mean={sum(offsets) / len(offsets):+.2f}s")

@@ -88,7 +88,7 @@ def main() -> int:
     para(doc, "國立宜蘭大學｜115 學年度 第一學期｜人工智慧碩一 林宣佑｜"
               "教師：郭芳璋老師", align=WD_ALIGN_PARAGRAPH.CENTER)
     para(doc, "語音：CosyVoice3 克隆合成｜程式：Muse Ember 1.1 × OpenCode"
-              "（X11 GUI 操作）｜成片：wifi-security-115Case 3leanrebuilt.mp4（292.6 秒）",
+              "（X11 GUI 操作）｜成片：wifi-security-115Case 3leanrebuilt.mp4（294.9 秒）",
          align=WD_ALIGN_PARAGRAPH.CENTER)
 
     heading(doc, "摘要", 1)
@@ -139,11 +139,11 @@ def main() -> int:
     heading(doc, "五、六案驗證矩陣", 1)
     table(doc, ["小題", "案例", "成片時間戳", "結果", "乾淨檔案"], [
         ["Case 1", "Open 成功", "01:04", "✓ 關聯、ping Successful", "case1-open.pkt"],
-        ["Case 2", "PSK 正確", "01:26", "✓ DHCP、ping 4 Reply", "case2-psk-correct.pkt"],
-        ["Case 3", "PSK 錯誤", "01:51", "✗ No association", "case3-psk-wrong.pkt"],
-        ["Case 4", "Alice", "02:28", "✓ 192.168.30.10、ping 4 Reply", "case4-enterprise-alice.pkt"],
-        ["Case 5", "Bob", "03:11", "✓ VLAN30、ping 4 Reply", "case5-enterprise-bob.pkt"],
-        ["Case 6", "企業錯誤密碼", "03:35", "✗ No association、ping 全逾時", "case6-enterprise-wrong.pkt"],
+        ["Case 2", "PSK 正確", "01:28", "✓ DHCP、ping 4 Reply", "case2-psk-correct.pkt"],
+        ["Case 3", "PSK 錯誤", "01:53", "✗ No association", "case3-psk-wrong.pkt"],
+        ["Case 4", "Alice", "02:30", "✓ 192.168.30.10、ping 4 Reply", "case4-enterprise-alice.pkt"],
+        ["Case 5", "Bob", "03:14", "✓ VLAN30、ping 4 Reply", "case5-enterprise-bob.pkt"],
+        ["Case 6", "企業錯誤密碼", "03:38", "✗ No association、ping 全逾時", "case6-enterprise-wrong.pkt"],
     ])
 
     heading(doc, "六、限制與揭露", 1)
