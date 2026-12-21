@@ -491,7 +491,37 @@ def open_device(cx: float, cy: float, timeout: float = 6.0) -> None:
                        f"(see /tmp/opencode/open-fail.png)")
 
 
+def dismiss_error_dialog() -> bool:
+    """Dismiss a PT modal 'Error' dialog (e.g. invalid subnet) if present.
+
+    Without this, the modal blocks the parent device window and
+    close_device() hangs on its title-bar close button.
+    """
+    out = subprocess.run(["xwininfo", "-root", "-tree"],
+                         capture_output=True, text=True).stdout
+    rect = None
+    for line in out.splitlines():
+        if '"Error":' in line and '"PacketTracer"' in line:
+            m = re.search(r"(\d+)x(\d+)\+\d+\+\d+\s+\+(-?\d+)\+(-?\d+)", line)
+            if m:
+                rect = tuple(map(int, m.groups()))
+            break
+    if rect is None:
+        return False
+    hits = nodes("OK", role="push button")
+    if hits:
+        n = min(hits, key=lambda h: abs(h["cx"] - (rect[0] + rect[2] // 2)))
+        xt.click(n["cx"], n["cy"], settle=0.5)
+    else:
+        w, h, x, y = rect
+        xt.click(x + w - 52, y + h - 24, settle=0.5)
+    sleep(0.4)
+    log("dismissed PT Error dialog")
+    return True
+
+
 def close_device(timeout: float = 6.0) -> None:
+    dismiss_error_dialog()
     xid, _title, rect = device_window_xwin()
     if not xid or rect is None:
         return
@@ -1696,16 +1726,23 @@ def set_wlc_device_management(ip: str, gateway: str,
     """
     select_tab("Config")
     click_checkbox("Management")
-    # Two passes: PT rejects the new-network IP on the same pass that
-    # widens the mask (verified live); the second pass with the mask
-    # already /24 accepts it.
-    for _ in range(2):
-        for y, value in ((326, mask), (302, ip), (350, gateway)):
-            xt.click(1148, y, settle=0.3)
-            xt.ctrl_key("a")
-            xt.type_text(value)
-            xt.key("TAB")
-            sleep(0.4)
+    dismiss_error_dialog()
+    # Fill by label (raw y coordinates drifted by ~17px and landed in
+    # the next field, shifting every value one row down). Widen the
+    # mask to /24 FIRST and commit it, dismissing any Error dialog,
+    # so the new-network IP is accepted on the next step.
+    _field_by_label("Subnet Mask", mask)
+    sleep(0.4)
+    dismiss_error_dialog()
+    _field_by_label("IP Address", ip)
+    sleep(0.4)
+    dismiss_error_dialog()
+    _field_by_label("Default Gateway", gateway)
+    sleep(0.4)
+    dismiss_error_dialog()
+    _field_by_label("Subnet Mask", mask)
+    sleep(0.4)
+    dismiss_error_dialog()
 
 
 def wlc_wizard(system_name: str, mgmt_ip: str, mask: str, gateway: str,
