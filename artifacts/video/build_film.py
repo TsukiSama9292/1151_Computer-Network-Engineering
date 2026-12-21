@@ -315,9 +315,11 @@ def main() -> int:
          "-i", str(list_file), "-c", "copy", str(nosub)])
     srt_text = build_srt(timeline, display)
     OUT_SRT.write_text(srt_text, encoding="utf-8")
+    # Opaque black backing box + white text: identical contrast on
+    # dark cover slides, light diagrams, and PT screen captures.
     style = ("FontName=Noto Sans CJK TC,FontSize=17,"
-             "PrimaryColour=&HFFFFFF,OutlineColour=&H80000000,"
-             "BorderStyle=1,Outline=1.5,BackColour=&H80000000,"
+             "PrimaryColour=&HFFFFFF,OutlineColour=&H00000000,"
+             "BorderStyle=3,Outline=2,Shadow=0,BackColour=&HFF000000,"
              "Alignment=2,MarginV=36,WrapStyle=2")
     run(["ffmpeg", "-y", "-v", "error", "-i", str(nosub),
          "-vf", f"subtitles={OUT_SRT}:force_style='{style}'",
