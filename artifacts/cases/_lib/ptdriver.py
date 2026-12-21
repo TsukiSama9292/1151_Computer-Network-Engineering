@@ -105,6 +105,39 @@ def _window_is_viewable(xid: int) -> bool:
     return "Map State: IsViewable" in out
 
 
+def _maximize_pt() -> None:
+    """Best-effort maximize/focus; never hard-fail launch (the title
+    match is unreliable, and PT normally starts maximized already)."""
+    try:
+        subprocess.run(
+            ["xdotool", "search", "--name", "Cisco Packet Tracer",
+             "windowactivate", "--sync", "windowsize", "1920", "1080",
+             "windowmove", "0", "0"],
+            capture_output=True, timeout=10, check=False)
+    except Exception:
+        pass
+    try:
+        xt.focus_window()
+    except Exception:
+        pass
+    sleep(0.5)
+
+
+def _click_file_menu() -> None:
+    """Click File via its AT-SPI element (fallback: known menu-bar
+    position only after maximizing, never a bare corner guess)."""
+    _maximize_pt()
+    hits = nodes("File", role="menu", contains=False)
+    if not hits:
+        hits = [n for n in ap.visible_nodes()
+                if n["name"] == "File" and n["cy"] < 80 and n["cx"] < 200]
+    if hits:
+        n = hits[0]
+        xt.click(n["cx"], n["cy"], settle=0.4)
+        return
+    xt.click(28, 38, settle=0.4)
+
+
 def launch_pt(clean: bool = True, timeout: float = 45.0) -> None:
     if clean:
         kill_pt()
@@ -123,28 +156,48 @@ def launch_pt(clean: bool = True, timeout: float = 45.0) -> None:
         stdout=logf, stderr=logf, start_new_session=True,
     )
     deadline = time.time() + timeout
+    ready = False
     while time.time() < deadline:
-        xid = largest_pt_window()
-        if xid and _window_is_viewable(xid):
+        # AT-SPI search box is the reliable readiness signal; the X
+        # window title does not always contain "Cisco Packet Tracer".
+        try:
+            found = bool(ap.find("Search for device", role="text"))
+        except Exception:
+            found = False
+        if found:
             try:
                 xt.focus_window()
-                if ap.find("Search for device", role="text"):
-                    break
             except Exception:
                 pass
+            ready = True
+            break
+        xid = largest_pt_window()
+        if xid and _window_is_viewable(xid):
+            ready = True
+            break
         time.sleep(0.5)
-    else:
+    if not ready:
         raise RuntimeError("Packet Tracer main window did not become ready")
-    xt.focus_window()
-    sleep(2.5)
+    _maximize_pt()
+    deadline = time.time() + 10
+    while time.time() < deadline:
+        if ap.find("Search for device", role="text"):
+            break
+        time.sleep(0.25)
     log("Packet Tracer ready (blank canvas)")
+
+
+def _safe_focus() -> None:
+    try:
+        xt.focus_window()
+    except Exception:
+        pass
 
 
 def ensure_blank_via_file_new(click_menu: bool = True) -> None:
     """Use File -> New on the live GUI (show blank canvas on camera)."""
-    xt.focus_window()
-    xt.click(19, 38)
-    sleep(0.4)
+    _safe_focus()
+    _click_file_menu()
     item = one("New", role="menu item", timeout=3)
     xt.click(item["cx"], item["cy"])
     sleep(1.5)
@@ -1437,9 +1490,8 @@ def save_as(path: str | pathlib.Path, timeout: float = 10.0) -> pathlib.Path:
     p.parent.mkdir(parents=True, exist_ok=True)
     if p.exists():
         p.unlink()
-    xt.focus_window()
-    sleep(0.3)
-    xt.click(19, 38, settle=0.5)
+    _safe_focus()
+    _click_file_menu()
     item = one("Save As", role="menu item", contains=True, timeout=4)
     xt.click(item["cx"], item["cy"], settle=0.8)
     deadline = time.time() + timeout
@@ -1668,7 +1720,10 @@ def wlc_wizard(system_name: str, mgmt_ip: str, mask: str, gateway: str,
     sleep(0.8)
     xt.click(1119, 751, settle=1.5)
     xt.click(1063, 505, settle=3.0)
-    sleep(20.0)  # WLC reboots after wizard Apply; login poll waits for it
+    # WLC reboots after wizard Apply: wait only until the login form
+    # or dashboard responds (poll inside wlc_login_if_needed), with a
+    # short settle instead of a fixed 20 s dead wait.
+    sleep(3.0)
     wlc_login_if_needed(admin_user, admin_password)
 
 
@@ -1713,9 +1768,9 @@ def wlc_set_interface_primary_dhcp(iface_name: str, primary_ip: str) -> None:
     xt.drag(1284, 650, 1284, 360)
     sleep(0.8)
     _click_apply()
-    sleep(6.0)
+    sleep(2.0)
     _click_ok_if_present()
-    sleep(6.0)
+    sleep(2.0)
 
 
 def wlc_create_vlan_interface(name: str, vlan_id: str, ip: str, mask: str,
@@ -1751,9 +1806,9 @@ def wlc_create_vlan_interface(name: str, vlan_id: str, ip: str, mask: str,
     sleep(0.4)
     xt.click(900, 600, settle=0.5)
     _click_apply()
-    sleep(6.0)
+    sleep(2.0)
     _click_ok_if_present()
-    sleep(10.0)
+    sleep(3.0)
 
 
 def wlc_edit_wlan_to_interface(iface_name: str) -> None:
@@ -1770,7 +1825,7 @@ def wlc_edit_wlan_to_interface(iface_name: str) -> None:
     else:
         xt.click(976, 673, settle=0.5)
     xt.click(1224, 347, settle=2.0)  # Apply on General tab
-    sleep(6.0)
+    sleep(2.0)
     xt.click(1185, 386, settle=1.0)  # Advanced tab
     xt.drag(1249, 485, 1249, 800, steps=25, step_delay=0.02, hold=0.3,
             release_wait=0.6)
@@ -1778,7 +1833,7 @@ def wlc_edit_wlan_to_interface(iface_name: str) -> None:
     xt.click(1009, 498, settle=0.8)  # FlexConnect local switching
     xt.click(1009, 529, settle=0.6)  # FlexConnect local auth
     xt.click(1224, 347, settle=2.0)
-    sleep(8.0)
+    sleep(3.0)
 
 
 def wlc_dhcp_scope_attempt(name: str, start: str, end: str, network: str,
@@ -1795,7 +1850,7 @@ def wlc_dhcp_scope_attempt(name: str, start: str, end: str, network: str,
     xt.type_text(name)
     sleep(0.3)
     _click_apply()
-    sleep(12.0)
+    sleep(4.0)  # NetAcad notes ~10s; poll below exits early if listed
     _recover_wlc_session(f"{WLC_BASE}/frameDhcpScopeList.html")
     rows = [n for n in ap.visible_nodes()
             if n["role"] in ("link", "text", "entry")
@@ -1810,7 +1865,7 @@ def wlc_dhcp_scope_attempt(name: str, start: str, end: str, network: str,
     _field_by_label("Netmask", mask)
     _field_by_label("Default Routers", router)
     _click_apply()
-    sleep(12.0)
+    sleep(4.0)
     log(f"WLC DHCP scope {name!r} edit applied")
 
 
