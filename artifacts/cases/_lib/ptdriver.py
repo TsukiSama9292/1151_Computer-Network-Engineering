@@ -2075,8 +2075,11 @@ def _switch_menu_rect(click_x: float,
 
     The menu is a separate PacketTracer X window anchored near the
     clicked switch icon; its X11 geometry is the ground truth for row
-    clicks (row height 24 px, Console is displayed row 0 and occupied
-    ports are removed from the menu).
+    clicks (row height 20 px — verified from menu heights shrinking
+    540->520->500 as ports are occupied; Console is displayed row 0
+    and occupied ports are removed from the menu). Using 24 px here
+    made the third cable land one port too far (Fa0/6 instead of
+    Fa0/5, confirmed via MAC table).
     """
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -2137,7 +2140,7 @@ def connect_to_switch_port(src_xy: tuple[float, float],
                 sleep(0.4)
             continue
         x, y, w, h = pr
-        cy = y + 24 * (switch_row_idx + 0.5)
+        cy = y + 20 * (switch_row_idx + 0.5)
         cx = x + min(w - 25, 60)
         xt.click(cx, cy, settle=0.9)
         select_mode("Select")
