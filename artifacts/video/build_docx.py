@@ -88,7 +88,7 @@ def main() -> int:
     para(doc, "國立宜蘭大學｜115 學年度 第一學期｜人工智慧碩一 林宣佑｜"
               "教師：郭芳璋老師", align=WD_ALIGN_PARAGRAPH.CENTER)
     para(doc, "語音：CosyVoice3 克隆合成｜程式：Muse Ember 1.1 × OpenCode"
-              "（X11 GUI 操作）｜成片：wifi-security-1151-cleanrebuilt.mp4（305.7 秒）",
+              "（X11 GUI 操作）｜成片：wifi-security-1151-cleanrebuilt.mp4（292.6 秒）",
          align=WD_ALIGN_PARAGRAPH.CENTER)
 
     heading(doc, "摘要", 1)
@@ -138,7 +138,7 @@ def main() -> int:
 
     heading(doc, "五、六案驗證矩陣", 1)
     table(doc, ["小題", "案例", "成片時間戳", "結果", "乾淨檔案"], [
-        ["1-a", "Open 成功", "00:59", "✓ 關聯、ping Successful", "case1-open.pkt"],
+        ["1-a", "Open 成功", "01:03", "✓ 關聯、ping Successful", "case1-open.pkt"],
         ["1-b", "PSK 正確", "01:23", "✓ DHCP、ping 4 Reply", "case2-psk-correct.pkt"],
         ["1-c", "PSK 錯誤", "01:49", "✗ No association", "case3-psk-wrong.pkt"],
         ["2-a", "Alice", "02:28", "✓ 192.168.30.10、ping 4 Reply", "case4-enterprise-alice.pkt"],

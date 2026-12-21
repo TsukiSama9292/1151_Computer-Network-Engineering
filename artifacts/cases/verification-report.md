@@ -1,7 +1,7 @@
 # Verification Report — clean-rebuild 最終驗收（Ticket 13，學生確認前）
 
 驗證環境：Packet Tracer 9.0.1；解碼器 pt9.py（byte-exact roundtrip）；
-成片 artifacts/wifi-security-1151-cleanrebuilt.mp4（305.7 秒，1920x1080）。
+成片 artifacts/wifi-security-1151-cleanrebuilt.mp4（292.6 秒，1920x1080）。
 
 ## 六份乾淨 .pkt 一致性
 
@@ -20,19 +20,19 @@ injection 修復（見各案例結論文件；錄影未更動）。裝置清單�
 
 ## 每章證據（抽幀複核）
 
-- Case1／小題 1-a（成片 01:00–01:23）：Simulation ping 事件流＋結論字幕。
-- Case2／小題 1-b（01:23–01:49）：路由器設定畫面＋結論字幕；錄影含 LinkInfo/IP/ping。
-- Case3／小題 1-c（01:49–02:15）：無法關聯結論段（Simulation 只顯示空轉事件）＋
+- Case1／小題 1-a（成片 01:03–01:25）：Simulation ping 事件流＋結論字幕。
+- Case2／小題 1-b（01:25–01:50）：路由器設定畫面＋結論字幕；錄影含 LinkInfo/IP/ping。
+- Case3／小題 1-c（01:50–02:15）：無法關聯結論段（Simulation 只顯示空轉事件）＋
   錄影內 No association/APIPA/ping 逾時畫面。
-- Case4／小題 2-a（02:28–03:15）：LAP 設定、ENT LinkInfo（192.168.30.10、WPA2-Enterprise）、
+- Case4／小題 2-a（02:27–03:11）：LAP 設定、ENT LinkInfo（192.168.30.10、WPA2-Enterprise）、
   ping 4 Reply、存檔對話框皆入鏡。
-- Case5／小題 2-b（03:15–03:43）：同堆疊重建、bob 關聯、ping 成功（錄影）。
-- Case6／小題 3-a（03:43–04:05）：錯誤密碼設定、DHCP request failed、ping 逾時；
+- Case5／小題 2-b（03:11–03:35）：同堆疊重建、bob 關聯、ping 成功（錄影）。
+- Case6／小題 3-a（03:35–03:57）：錯誤密碼設定、DHCP request failed、ping 逾時；
   Simulation Access-Reject 未拍到（已嘗試，字幕註記見成片結論段）。
 
 ## 成片與簡報規格
 
-- 成片：1920x1080、h264 30fps、AAC 48kHz stereo、305.7 秒；
+- 成片：1920x1080、h264 30fps、AAC 48kHz stereo、292.6 秒；
   燒錄字幕與外掛 SRT 同源（build_film.py 由 timeline 生成 cues）。
 - 簡報：11 頁 PPTX 與 11 頁 PDF 一致；第 9 頁矩陣含各章成片時間戳
   與對應乾淨 .pkt 檔名（渲染複核無溢出）。

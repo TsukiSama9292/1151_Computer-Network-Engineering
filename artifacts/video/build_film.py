@@ -25,7 +25,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CASES = ROOT / "artifacts" / "cases"
 ANIM = ROOT / "animations" / "output"
-STILLS = HERE / "stills"
+STILLS = pathlib.Path("/tmp/opencode/film-stills-v3")
 NARR = HERE / "narration"
 SCRIPT = HERE / "script2.txt"
 OUT_FILM = ROOT / "artifacts" / "wifi-security-1151-cleanrebuilt.mp4"
@@ -69,8 +69,8 @@ WINDOWS = {
            (643, 655, 1.5, True), (693, 712, 2, True)],
 }
 SEGMENTS = [  # (name, kind, source, narration)
-    ("S0", "still", STILLS / "credits.png", "s0.wav"),
-    ("S1", "still", STILLS / "topic.png", "s1.wav"),
+    ("S0", "still", STILLS / "cover.jpg", "s0.wav"),
+    ("S1", "still", STILLS / "topic.jpg", "s1.wav"),
     ("C1", "chapter", CHAPTERS["c1"], "c1.wav"),
     ("C2", "chapter", CHAPTERS["c2"], "c2.wav"),
     ("C3", "chapter", CHAPTERS["c3"], "c3.wav"),
@@ -79,7 +79,7 @@ SEGMENTS = [  # (name, kind, source, narration)
     ("C5", "chapter", CHAPTERS["c5"], "c5.wav"),
     ("C6", "chapter", CHAPTERS["c6"], "c6.wav"),
     ("B2", "animation", ANIM / "clip-b-8021x-radius.mp4", "b2.wav"),
-    ("S-OUT", "still", STILLS / "summary-done.png", "s-out.wav"),
+    ("S-OUT", "still", STILLS / "closing.jpg", "s-out.wav"),
 ]
 
 
