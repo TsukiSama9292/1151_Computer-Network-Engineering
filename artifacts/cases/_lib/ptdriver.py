@@ -1684,6 +1684,91 @@ def open_server_web_browser() -> None:
     xt.click(hits[0]["cx"], hits[0]["cy"], settle=1.2)
 
 
+def _white_bands(path: str = "/tmp/opencode/_wizbands.png") -> list[tuple[int, int]]:
+    """Centers of white input-field bands in the WLC wizard viewport.
+
+    The Server Web Browser content is NOT exposed via AT-SPI (verified
+    live: zero web nodes), so wizard fields are located by screenshot
+    pixels: long white runs grouped into bands.
+    """
+    try:
+        from PIL import Image
+        screenshot(pathlib.Path(path))
+        im = Image.open(path).convert("RGB")
+        px = im.load()
+    except Exception:
+        return []
+    rows = []
+    for y in range(290, 816):
+        run = 0
+        best = 0
+        bx = 760
+        curx = 760
+        for x in range(760, 1181):
+            r, g, b = px[x, y]
+            if r > 235 and g > 235 and b > 235:
+                if run == 0:
+                    curx = x
+                run += 1
+                if run > best:
+                    best = run
+                    bx = curx
+            else:
+                run = 0
+        if best >= 250:
+            rows.append((y, bx, best))
+    grouped: list[dict] = []
+    for y, bx, best in rows:
+        if grouped and y - grouped[-1]["y1"] <= 2:
+            g = grouped[-1]
+            g["y1"] = y
+            if best >= g["best"]:
+                g["best"] = best
+                g["bx"] = bx
+        else:
+            grouped.append({"y0": y, "y1": y, "bx": bx, "best": best})
+    return [(g["bx"] + g["best"] // 2, (g["y0"] + g["y1"]) // 2)
+            for g in grouped if g["y1"] - g["y0"] >= 9]
+
+
+def _wait_wizard_creds(timeout: float = 35.0):
+    """Poll screenshots until username+password fields (cy>640) appear."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        bands = [b for b in _white_bands() if b[1] > 640]
+        if len(bands) >= 2:
+            return bands
+        time.sleep(1.0)
+    log("timeout waiting for wizard credential fields (pixel poll)")
+    return []
+
+
+def _lime_login_center(path: str = "/tmp/opencode/_loginlime.png"):
+    """Center of the lime-green WLC welcome Login button, or None.
+
+    Sampled live from the spike pkt login page: button color
+    (158,198,84), bbox 886-1015 x 626-664 in the 700x680 window.
+    """
+    try:
+        from PIL import Image
+        screenshot(pathlib.Path(path))
+        im = Image.open(path).convert("RGB")
+        px = im.load()
+    except Exception:
+        return None
+    pts = []
+    for y in range(400, 801, 2):
+        for x in range(700, 1251, 2):
+            r, g, b = px[x, y]
+            if abs(r - 158) < 32 and abs(g - 198) < 32 and abs(b - 84) < 32:
+                pts.append((x, y))
+    if len(pts) < 200:
+        return None
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    return ((min(xs) + max(xs)) // 2, (min(ys) + max(ys)) // 2)
+
+
 def wlc_login_if_needed(user: str = "admin", password: str = "Admin1151",
                         attempts: int = 16) -> None:
     """Poll the WLC root page until login form or dashboard appears.
@@ -1696,8 +1781,12 @@ def wlc_login_if_needed(user: str = "admin", password: str = "Admin1151",
         nodes = ap.visible_nodes()
         logins = [n for n in nodes
                   if n["role"] == "push button" and n["name"] == "Login"]
-        if logins:
-            xt.click(950, 650, settle=1.2)
+        # Web content is not AT-SPI-visible; the lime welcome button
+        # is located by pixels (verified against the spike pkt).
+        lime = _lime_login_center()
+        if lime or logins:
+            bx, by = lime if lime else (950, 650)
+            xt.click(bx, by, settle=1.2)
             xt.click(1020, 367, settle=0.25)
             xt.type_text(user)
             xt.key("TAB")
@@ -1765,27 +1854,26 @@ def wlc_wizard(system_name: str, mgmt_ip: str, mask: str, gateway: str,
                admin_user: str, admin_password: str) -> None:
     """Run the first-boot setup wizard in the Server Web Browser."""
     _browser_nav(f"http://{mgmt_ip}", wait=2.0)
-    # The wizard page can take >10s to render; typing/clicking before
-    # it loads misses every field and can submit a half-filled wizard.
-    # Poll for the username prompt (re-navigating once if needed).
-    if not (_wait_text("User Name", 25) or _wait_text("Username", 10)):
+    # Web content has no AT-SPI nodes, so poll screenshots for the
+    # username/password white fields (verified live: username band
+    # center ~(953,730); the old fixed (950,790) click landed in the
+    # password field). Re-navigate once if the page never renders.
+    bands = _wait_wizard_creds(35)
+    if not bands:
         _browser_nav(f"http://{mgmt_ip}", wait=2.0)
-        _wait_text("User Name", 25) or _wait_text("Username", 10)
-    # Fresh wizard page loads scrolled to top: username field sits at
-    # ~(950,790). Click it, then TAB through password/confirm (the page
-    # auto-scrolls the fields into the 631/691/745 positions).
-    xt.click(950, 790, settle=0.3)
+        bands = _wait_wizard_creds(35)
+    ux, uy = bands[0] if bands else (953, 730)
+    xt.click(ux, uy, settle=0.4)
     xt.ctrl_key("a")
     xt.type_text(admin_user)
     xt.key("TAB")
     sleep(0.3)
     xt.type_text(admin_password)
     xt.key("TAB")
-    sleep(0.3)
+    sleep(0.8)  # confirm field scrolls into view and takes focus
     xt.type_text(admin_password)
     sleep(0.4)
     xt.click(822, 792, settle=3.0)  # Start button
-    _wait_text("System Name", 15)
     _fill_raw(1003, 400, system_name)
     _fill_raw(1003, 691, mgmt_ip)
     _fill_raw(1003, 744, mask)
@@ -1795,13 +1883,14 @@ def wlc_wizard(system_name: str, mgmt_ip: str, mask: str, gateway: str,
     xt.click(1115, 627, settle=2.5)
     wheel_scroll(960, 500, clicks=5, down=False)
     sleep(0.8)
-    _wait_text("Network Name", 12)
     _fill_raw(1003, 511, ssid)
     xt.click(1003, 565, settle=0.8)
-    xt.click(935, 627, settle=0.8)  # WPA2 Enterprise
-    _fill_raw(1003, 625, radius_ip)
-    _fill_raw(1003, 691, secret)
-    _fill_raw(1003, 745, secret)
+    xt.click(935, 615, settle=0.8)  # WPA2 Enterprise option row center
+    # Enterprise fields measured live: AuthIP 610, Secret 664, Confirm 717
+    # (old 625/691/745 landed in the next field down).
+    _fill_raw(1003, 610, radius_ip)
+    _fill_raw(1003, 664, secret)
+    _fill_raw(1003, 717, secret)
     wheel_scroll(950, 700, clicks=5, down=True)
     sleep(0.8)
     xt.click(1115, 727, settle=2.0)
