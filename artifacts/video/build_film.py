@@ -227,8 +227,50 @@ def _shorten(text: str, limit: int = 34) -> list[str]:
     return out
 
 
+def _speech_intervals(wav: pathlib.Path) -> list[tuple[float, float]]:
+    """Speech-active ranges of a narration wav via silencedetect."""
+    r = subprocess.run(
+        ["ffmpeg", "-v", "info", "-i", str(wav), "-af",
+         "silencedetect=noise=-40dB:d=0.2", "-f", "null", "-"],
+        capture_output=True, text=True)
+    silences: list[tuple[float, float]] = []
+    start = None
+    for line in r.stderr.splitlines():
+        m = re.search(r"silence_start: ([\d.]+)", line)
+        if m:
+            start = float(m.group(1))
+        m = re.search(r"silence_end: ([\d.]+)", line)
+        if m and start is not None:
+            silences.append((start, float(m.group(1))))
+            start = None
+    dur = probe_duration(wav)
+    speech = []
+    cur = 0.0
+    for ss, se in silences:
+        if ss > cur:
+            speech.append((cur, ss))
+        cur = max(cur, se)
+    if cur < dur:
+        speech.append((cur, dur))
+    return speech or [(0.0, dur)]
+
+
+def _active_to_wall(intervals: list[tuple[float, float]], pos: float) -> float:
+    acc = 0.0
+    for s, e in intervals:
+        if pos <= acc + (e - s):
+            return s + (pos - acc)
+        acc += (e - s)
+    return intervals[-1][1]
+
+
 def build_srt(timeline: dict[str, tuple[float, float]],
               display_text: dict[str, str]) -> str:
+    # Cues are laid out over SPEECH-ACTIVE time only (silence-detected
+    # ranges of each narration wav), not wall-clock proportion: the
+    # old char-proportional layout drifted early by every inter-
+    # sentence pause (~0.27s each), so later cues preceded speech.
+    narr_by_name = {name: NARR / narr for name, _k, _s, narr in SEGMENTS}
     cues: list[str] = []
     idx = 1
     for name, (start, end) in timeline.items():
@@ -237,15 +279,19 @@ def build_srt(timeline: dict[str, tuple[float, float]],
         shorts: list[str] = []
         for sent in sentences:
             shorts.extend(_shorten(sent.strip()))
-        dur = end - start
+        intervals = _speech_intervals(narr_by_name[name])
+        total_speech = sum(e - s for s, e in intervals) or 1.0
         total_chars = sum(len(s) for s in shorts) or 1
-        t = start
+        cum = 0
         for sent in shorts:
-            span = dur * len(sent) / total_chars
-            cues.append(f"{idx}\n{srt_time(t)} --> {srt_time(t + span)}\n"
+            t0 = start + _active_to_wall(intervals,
+                                         total_speech * cum / total_chars)
+            cum += len(sent)
+            t1 = start + _active_to_wall(intervals,
+                                         total_speech * cum / total_chars)
+            cues.append(f"{idx}\n{srt_time(t0)} --> {srt_time(t1)}\n"
                         f"{sent.strip()}\n")
             idx += 1
-            t += span
     return "\n".join(cues)
 
 
