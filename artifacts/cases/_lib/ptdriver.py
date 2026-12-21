@@ -1794,14 +1794,40 @@ def wlc_login_if_needed(user: str = "admin", password: str = "Admin1151",
         lime = _lime_login_center()
         if lime or logins:
             bx, by = lime if lime else (950, 650)
+            # Dismiss a leftover Authentication Error dialog first;
+            # it is modal and blocks the welcome button behind it.
+            oks = [n for n in nodes
+                   if n["role"] == "push button" and n["name"] == "OK"
+                   and 800 < n["cx"] < 1250 and 300 < n["cy"] < 500]
+            if oks:
+                xt.click(oks[0]["cx"], oks[0]["cy"], settle=0.6)
             xt.click(bx, by, settle=1.2)
-            xt.click(1020, 367, settle=0.25)
+            # Auth dialog username field center measured (1012,357);
+            # the old (1020,367) sat on its bottom border and the
+            # username landed in the password field (Invalid login).
+            xt.click(1012, 357, settle=0.25)
+            xt.ctrl_key("a")
             xt.type_text(user)
             xt.key("TAB")
             xt.type_text(password)
             xt.key("ENTER")
             sleep(4.0)
-            return
+            # Verify instead of assuming success: dashboard MONITOR
+            # link (https GUI exposes AT-SPI) means logged in.
+            nodes2 = ap.visible_nodes()
+            if [n for n in nodes2 if n["role"] == "link"
+                    and n["name"] == "MONITOR" and 600 < n["cx"] < 1400]:
+                return
+            oks = [n for n in nodes2
+                   if n["role"] == "push button" and n["name"] == "OK"
+                   and 800 < n["cx"] < 1250 and 300 < n["cy"] < 500]
+            if oks:
+                xt.click(oks[0]["cx"], oks[0]["cy"], settle=0.6)
+                log("WLC login rejected (auth error dismissed); retrying")
+            else:
+                log("WLC login outcome unclear; retrying")
+            sleep(2.0)
+            continue
         monitors = [n for n in nodes
                     if n["role"] == "link" and n["name"] == "MONITOR"
                     and 600 < n["cx"] < 1400]
