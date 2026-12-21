@@ -74,11 +74,11 @@ SEGMENTS = [  # (name, kind, source, narration)
     ("C1", "chapter", CHAPTERS["c1"], "c1.wav"),
     ("C2", "chapter", CHAPTERS["c2"], "c2.wav"),
     ("C3", "chapter", CHAPTERS["c3"], "c3.wav"),
-    ("B1", "animation", ANIM / "clip-a-compare.mp4", "b1.wav"),
+    ("B1", "still", STILLS / "diagram-modes.jpg", "b1.wav"),
     ("C4", "chapter", CHAPTERS["c4"], "c4.wav"),
     ("C5", "chapter", CHAPTERS["c5"], "c5.wav"),
     ("C6", "chapter", CHAPTERS["c6"], "c6.wav"),
-    ("B2", "animation", ANIM / "clip-b-8021x-radius.mp4", "b2.wav"),
+    ("B2", "still", STILLS / "diagram-8021x.jpg", "b2.wav"),
     ("S-OUT", "still", STILLS / "closing.jpg", "s-out.wav"),
 ]
 
@@ -138,6 +138,17 @@ def encode_segment(src: pathlib.Path, kind: str, narr: pathlib.Path,
              f"trim=end={target:.3f},settb=AVTB,format=yuv420p[vout];{audio}",
              "-map", "[vout]", "-map", "[aout]", "-t", f"{target:.3f}",
              *enc, str(out)])
+        return
+    if not src.exists():
+        still = pathlib.Path("/tmp/opencode/case-stills") / f"{name.lower()}-1080.jpg"
+        run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", "30",
+             "-i", str(still), "-i", str(narr),
+             "-filter_complex",
+             f"[0:v]tpad=stop_mode=clone:stop_duration={target:.3f},"
+             f"trim=end={target:.3f},settb=AVTB,fps=30,format=yuv420p[vout];{audio}",
+             "-map", "[vout]", "-map", "[aout]", "-t", f"{target:.3f}",
+             *enc, str(out)])
+        print(f"  {out.stem}: still-fallback {still.name} target={target:.1f}s", flush=True)
         return
     # chapter: key-window montage extracted one window at a time
     # (multi-trim graph on one long input stalls), then concatenated.

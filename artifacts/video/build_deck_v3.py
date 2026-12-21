@@ -51,8 +51,8 @@ FRAMES = {
     "c4": pathlib.Path("/tmp/opencode/deck-c4.jpg"),
     "c5": pathlib.Path("/tmp/opencode/deck-c5.jpg"),
     "c6": pathlib.Path("/tmp/opencode/deck-c6.jpg"),
-    "b1": pathlib.Path("/tmp/opencode/deck-b1.jpg"),
-    "b2": pathlib.Path("/tmp/opencode/deck-c6.jpg"),
+    "b1": HERE / "diagrams" / "diagram-modes.png",
+    "b2": HERE / "diagrams" / "diagram-8021x.png",
     "ent": pathlib.Path("/tmp/opencode/slide-ent-linkinfo.png"),
     "wlc": pathlib.Path("/tmp/opencode/slide-wlc-iface.png"),
 }
@@ -260,7 +260,7 @@ def main() -> int:
         "• 對應題目：Open Wi-Fi 與 WPA2-Personal 有什麼不同？",
         [("192.168.20.x", "DHCP 取得位址", TEAL),
          ("4 Reply", "ping 四次皆回覆", TEAL),
-         ("01:00", "成片起始時間戳", INK)],
+         ("01:03", "成片起始時間戳", INK)],
         "Case 1 結論：Open 無驗證無加密。")
 
     case_slide(
@@ -315,12 +315,13 @@ def main() -> int:
     notes(s, "Case 4-5：獨立帳號；shared secret 與使用者密碼分開。")
 
     s = new_slide(prs, "CONTENT")
-    title_ph(s, "Case 6｜Enterprise 錯誤密碼：Reject 即拒絕")
-    subhead(s, "RADIUS 回 Reject → 無關聯、無位址、ping 全逾時")
-    pic_card(s, 0.55, 1.45, 6.24, 4.71, FRAMES["c6"],
-             "Case 6：錯誤密碼場景（錄影幀）")
-    rect(s, 7.0, 1.45, 5.7, 4.71)
-    text(s, 7.3, 1.7, 5.15, 4.3,
+    title_ph(s, "802.1X 驗證流程與 Case 6 錯誤密碼")
+    subhead(s, "RADIUS 回 Reject → 無關聯、無位址、ping 全逾時（Case 6 實測）")
+    pic_card(s, 0.55, 1.45, 7.6, 4.71, FRAMES["b2"],
+             "802.1X 驗證流程圖（新製圖卡，非舊投影片截圖）")
+    rect(s, 8.4, 1.45, 4.32, 4.71)
+    text(s, 8.65, 1.7, 3.85, 4.3,
+         "Case 6 實測\n"
          "• 同 Case 4 堆疊，筆電輸入錯誤密碼\n"
          "• 結果：RADIUS 驗證未過、No association\n"
          "• ipconfig /renew：DHCP request failed\n"
@@ -329,47 +330,39 @@ def main() -> int:
     stat_card(s, 0.62, 6.3, 3.82, "No association", "無法關聯", RED)
     stat_card(s, 4.76, 6.3, 3.82, "100% loss", "ping 全逾時", RED)
     stat_card(s, 8.9, 6.3, 3.82, "03:35", "成片起始時間戳", INK)
-    notes(s, "Case 6：驗證不過不放行，也不會派生金鑰。")
+    notes(s, "Case 6：驗證不過不放行，也不會派生金鑰。右下 Access-Reject 分支即本頁結果。")
 
-    # 9 auth->key->enc with animation frame B (not film playback of slides)
+    # 9 auth->key->enc: NEW diagram-modes card (no legacy animation frame)
     s = new_slide(prs, "CONTENT")
-    title_ph(s, "身分驗證與流量加密的關係")
-    subhead(s, "先驗證 → 再產金鑰 → 才加密（題目四）")
-    pic_card(s, 0.55, 1.45, 6.24, 4.71, FRAMES["b1"],
-             "動畫橋段 A：三種模式比較（原始動畫幀）")
-    steps = [("1", "驗證身分"), ("2", "派生金鑰"), ("3", "加密傳輸")]
-    x = 7.05
-    for num, lab in steps:
-        rect(s, x, 1.6, 1.8, 1.45)
-        text(s, x + 0.1, 1.75, 1.6, 0.6, num, size=30, bold=True, color=TEAL,
-             align=PP_ALIGN.CENTER)
-        text(s, x + 0.1, 2.45, 1.6, 0.35, lab, size=13, bold=True,
-             align=PP_ALIGN.CENTER)
-        x += 1.95
-    rect(s, 7.05, 3.3, 5.68, 2.85)
-    text(s, 7.3, 3.5, 5.2, 2.5,
+    title_ph(s, "三種 Wi-Fi 安全模式與驗證、加密的關係")
+    subhead(s, "先驗證 → 再產金鑰 → 才加密（原始題目四）")
+    pic_card(s, 0.55, 1.45, 8.1, 4.71, FRAMES["b1"],
+             "三種 Wi-Fi 安全模式圖卡（新製圖卡，非舊投影片截圖）")
+    rect(s, 8.9, 1.45, 3.82, 4.71)
+    text(s, 9.15, 1.7, 3.35, 4.3,
+         "怎麼看這張圖\n"
          "• 沒有驗證 → 沒有金鑰 → 流量明文（Case 1）\n"
          "• 共用密碼驗證 → 能加密，但無法區分身分（Case 2、3）\n"
          "• 每人帳號驗證 → 金鑰來源綁定個人（Case 4、5）\n"
          "• 驗證失敗 → 無金鑰、無加密（Case 6）", size=13)
-    notes(s, "題目四：驗證成功才派生金鑰，加密隨之而來。")
+    notes(s, "題目四：驗證成功才派生金鑰，加密隨之而來。下方深藍列即驗證→派生→加密順序。")
 
     # 10 matrix
     s = new_slide(prs, "CONTENT")
     title_ph(s, "六案驗證矩陣")
     subhead(s, "成功看關聯＋IP＋ping；失敗看拒絕＋逾時（時間戳為成片起始）")
     rows = [
-        ("Case 1", "Open 成功", "OPEN-WIFI-1151 無密碼（01:00）",
+        ("Case 1", "Open 成功", "OPEN-WIFI-1151 無密碼（01:03）",
          "✓ 已關聯、ping Successful", "case1-open.pkt"),
-        ("Case 2", "PSK 正確", "HOME-WIFI-1151 + 正確密碼（01:23）",
+        ("Case 2", "PSK 正確", "HOME-WIFI-1151 + 正確密碼（01:25）",
          "✓ DHCP、ping 4 Reply", "case2-psk-correct.pkt"),
-        ("Case 3", "PSK 錯誤", "HOME-WIFI-1151 + 錯誤密碼（01:49）",
+        ("Case 3", "PSK 錯誤", "HOME-WIFI-1151 + 錯誤密碼（01:50）",
          "✗ No association", "case3-psk-wrong.pkt"),
-        ("Case 4", "Alice", "ENT-WIFI-1151 + alice（02:28）",
+        ("Case 4", "Alice", "ENT-WIFI-1151 + alice（02:27）",
          "✓ 192.168.30.10、ping 4 Reply", "case4-enterprise-alice.pkt"),
-        ("Case 5", "Bob", "ENT-WIFI-1151 + bob（03:15）",
+        ("Case 5", "Bob", "ENT-WIFI-1151 + bob（03:11）",
          "✓ VLAN30、ping 4 Reply", "case5-enterprise-bob.pkt"),
-        ("Case 6", "企業錯誤密碼", "ENT-WIFI-1151 + 錯密碼（03:43）",
+        ("Case 6", "企業錯誤密碼", "ENT-WIFI-1151 + 錯密碼（03:35）",
          "✗ No association、ping 全逾時", "case6-enterprise-wrong.pkt"),
     ]
     y = 1.55
