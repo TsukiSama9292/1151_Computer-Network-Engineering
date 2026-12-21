@@ -1502,7 +1502,7 @@ def close_pc_wireless() -> None:
 
 def pc_wireless_more_info() -> dict:
     """Click More Info and return visible Link Information labels keyed by text."""
-    click_button("More Info", settle=0.8)
+    click_node("More Info", role="push button", contains=True, settle=0.8)
     labels = {}
     for n in ap.visible_nodes():
         if n["role"] in ("label", "text", "panel") and n["y"] > 400:
@@ -2032,25 +2032,36 @@ def wlc_create_vlan_interface(name: str, vlan_id: str, ip: str, mask: str,
 def wlc_edit_wlan_to_interface(iface_name: str) -> None:
     _recover_wlc_session(f"{WLC_BASE}/frameWlan.html")
     # Click the WLAN ID link ("1") in the first data row; clicking the
-    # Profile Name text only focuses that cell.
-    xt.click(862, 457, settle=2.5)
-    xt.click(995, 624, settle=0.8)   # Interface/Interface Group dropdown
+    # Profile Name text only focuses that cell. Coordinates measured
+    # live 2026-12-21 (link 848,450; dropdown 995,621; option 989,666;
+    # Apply via AT-SPI 1222,338; Advanced tab 1190,333).
+    xt.click(848, 450, settle=2.5)
+    xt.click(995, 621, settle=0.8)   # Interface/Interface Group dropdown
     opts = [n for n in ap.visible_nodes()
-            if n["name"].strip() == iface_name and 600 < n["cx"] < 1200
-            and 500 < n["cy"] < 800]
+            if n["role"] == "menu item" and n["name"].strip() == iface_name]
     if opts:
         xt.click(opts[0]["cx"], opts[0]["cy"], settle=0.5)
     else:
-        xt.click(976, 673, settle=0.5)
-    xt.click(1224, 347, settle=2.0)  # Apply on General tab
+        xt.click(989, 666, settle=0.5)
+    _click_apply()  # Apply on General tab
     sleep(2.0)
-    xt.click(1185, 386, settle=1.0)  # Advanced tab
-    xt.drag(1249, 485, 1249, 800, steps=25, step_delay=0.02, hold=0.3,
-            release_wait=0.6)
-    sleep(0.5)
-    xt.click(1009, 498, settle=0.8)  # FlexConnect local switching
-    xt.click(1009, 529, settle=0.6)  # FlexConnect local auth
-    xt.click(1224, 347, settle=2.0)
+    tabs = [n for n in ap.visible_nodes()
+            if n["name"].strip() == "Advanced" and n["cx"] > 1100]
+    if tabs:
+        xt.click(tabs[0]["cx"], tabs[0]["cy"], settle=2.0)
+    else:
+        xt.click(1190, 333, settle=2.0)  # Advanced tab (measured)
+    wheel_scroll(1100, 500, clicks=10, down=True)
+    sleep(0.8)
+    # FlexConnect checkboxes sit at x~1009 on their label rows
+    # (measured live); clicking by label row survives scroll drift.
+    for label in ("FlexConnect Local Switching",
+                  "FlexConnect Local Auth"):
+        hits = [n for n in ap.visible_nodes()
+                if label in n["name"] and n["role"] == "label"]
+        if hits:
+            xt.click(1009, hits[0]["cy"], settle=0.8)
+    _click_apply()
     sleep(3.0)
 
 
@@ -2212,21 +2223,24 @@ def configure_server_aaa(client_name: str, client_ip: str, secret: str,
     click_checkbox("AAA")
     sleep(0.5)
     xt.click(896, 282, settle=0.5)  # On radio
-    xt.set_field(929, 353, client_name)
-    xt.set_field(1168, 353, client_ip)
-    xt.set_field(929, 383, secret)
+    # Field/button centers measured live on the AAA panel; previous
+    # values sat 11-21px below every box (client/user tables stayed
+    # empty, so RADIUS auth could never succeed).
+    xt.set_field(928, 342, client_name)
+    xt.set_field(1167, 342, client_ip)
+    xt.set_field(928, 369, secret)
     xt.set_field(1200, 282, auth_port)
     sleep(0.3)
-    xt.click(1212, 440, settle=0.6)  # Add client
+    xt.click(1212, 424, settle=0.6)  # Add client
     sleep(0.3)
-    xt.click(1212, 497, settle=0.6)  # Save clients
+    xt.click(1212, 483, settle=0.6)  # Save clients
     for user, password in users.items():
-        xt.set_field(924, 654, user)
-        xt.set_field(1163, 654, password)
+        xt.set_field(928, 635, user)
+        xt.set_field(1163, 635, password)
         sleep(0.2)
-        xt.click(1212, 712, settle=0.6)  # Add user
+        xt.click(1212, 691, settle=0.6)  # Add user
         sleep(0.3)
-        xt.click(1212, 770, settle=0.5)  # Save users
+        xt.click(1212, 749, settle=0.5)  # Save users
     sleep(0.5)
 
 

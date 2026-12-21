@@ -166,7 +166,7 @@ def _build_steps(pkt: pathlib.Path) -> None:
     d.record_canvas_hold(1.5)
     d.close_device()
     d.log("waiting for LAP registration (CAPWAP)...")
-    d.sleep(20.0)
+    d.sleep(90.0)
 
     # 7. On-camera Monitor > Access Points registration evidence.
     d.open_device(*SERVER_POS)
