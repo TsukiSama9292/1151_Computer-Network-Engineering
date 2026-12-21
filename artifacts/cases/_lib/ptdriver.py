@@ -801,7 +801,7 @@ def connect_router_lan_to_server(src: tuple[float, float],
     if rect is None:
         raise RuntimeError("router port popup did not appear")
     x, y, w, h = rect
-    rows = max(1, round(h / 24))
+    rows = max(1, round(h / 20))  # popup rows are 20px (see _switch_menu_rect)
     idx = rows - 4  # 5 rows: Internet first => GigE1 at index 1; 4 => index 0
     if idx < 0 or idx >= rows:
         raise RuntimeError(f"unexpected router port popup rows={rows} rect={rect}")
