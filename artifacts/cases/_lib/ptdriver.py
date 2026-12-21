@@ -1685,7 +1685,7 @@ def open_server_web_browser() -> None:
 
 
 def wlc_login_if_needed(user: str = "admin", password: str = "Admin1151",
-                        attempts: int = 10) -> None:
+                        attempts: int = 16) -> None:
     """Poll the WLC root page until login form or dashboard appears.
 
     Handles 'Server Reset Connection' / 'Request Timeout' pages shown
@@ -1745,11 +1745,32 @@ def set_wlc_device_management(ip: str, gateway: str,
         dismiss_error_dialog()
 
 
+def _wait_text(substr: str, timeout: float = 25.0) -> bool:
+    """Poll AT-SPI nodes until any visible name contains substr."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            names = [n["name"] for n in ap.visible_nodes() if n.get("showing")]
+        except Exception:
+            names = []
+        if any(substr.lower() in (nm or "").lower() for nm in names):
+            return True
+        time.sleep(0.5)
+    log(f"timeout waiting for page text {substr!r}")
+    return False
+
+
 def wlc_wizard(system_name: str, mgmt_ip: str, mask: str, gateway: str,
                ssid: str, radius_ip: str, secret: str,
                admin_user: str, admin_password: str) -> None:
     """Run the first-boot setup wizard in the Server Web Browser."""
-    _browser_nav(f"http://{mgmt_ip}", wait=4.0)
+    _browser_nav(f"http://{mgmt_ip}", wait=2.0)
+    # The wizard page can take >10s to render; typing/clicking before
+    # it loads misses every field and can submit a half-filled wizard.
+    # Poll for the username prompt (re-navigating once if needed).
+    if not (_wait_text("User Name", 25) or _wait_text("Username", 10)):
+        _browser_nav(f"http://{mgmt_ip}", wait=2.0)
+        _wait_text("User Name", 25) or _wait_text("Username", 10)
     # Fresh wizard page loads scrolled to top: username field sits at
     # ~(950,790). Click it, then TAB through password/confirm (the page
     # auto-scrolls the fields into the 631/691/745 positions).
@@ -1764,6 +1785,7 @@ def wlc_wizard(system_name: str, mgmt_ip: str, mask: str, gateway: str,
     xt.type_text(admin_password)
     sleep(0.4)
     xt.click(822, 792, settle=3.0)  # Start button
+    _wait_text("System Name", 15)
     _fill_raw(1003, 400, system_name)
     _fill_raw(1003, 691, mgmt_ip)
     _fill_raw(1003, 744, mask)
@@ -1773,6 +1795,7 @@ def wlc_wizard(system_name: str, mgmt_ip: str, mask: str, gateway: str,
     xt.click(1115, 627, settle=2.5)
     wheel_scroll(960, 500, clicks=5, down=False)
     sleep(0.8)
+    _wait_text("Network Name", 12)
     _fill_raw(1003, 511, ssid)
     xt.click(1003, 565, settle=0.8)
     xt.click(935, 627, settle=0.8)  # WPA2 Enterprise
