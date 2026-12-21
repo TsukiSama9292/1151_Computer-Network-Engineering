@@ -1993,9 +1993,11 @@ def wlc_create_vlan_interface(name: str, vlan_id: str, ip: str, mask: str,
                               gateway: str, primary_dhcp: str) -> None:
     _recover_wlc_session(f"{WLC_BASE}/frameInterfaceCreate.html")
     _hscroll_right(12)
-    xt.set_field(1060, 391, name, commit="tab")
+    # Field centers measured live (Interfaces > New form); 391/416 sat
+    # on/below the box borders and nothing was typed (Mandatory error).
+    xt.set_field(1060, 382, name, commit="tab")
     sleep(0.3)
-    xt.set_field(1060, 416, vlan_id, commit="tab")
+    xt.set_field(1060, 404, vlan_id, commit="tab")
     sleep(0.3)
     _click_apply()
     sleep(2.0)
@@ -2015,7 +2017,7 @@ def wlc_create_vlan_interface(name: str, vlan_id: str, ip: str, mask: str,
     # Port Number box is narrow (~985-1048 x ~682): click its centre and
     # commit by blurring to a neutral point, otherwise PT reverts to 0
     # on Apply and rejects the whole form.
-    xt.click(1018, 682, settle=0.3)
+    xt.click(1018, 674, settle=0.3)  # Port Number field center (measured)
     xt.ctrl_key("a")
     xt.type_text("1")
     xt.key("TAB")
