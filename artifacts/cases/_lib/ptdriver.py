@@ -1728,21 +1728,21 @@ def set_wlc_device_management(ip: str, gateway: str,
     click_checkbox("Management")
     dismiss_error_dialog()
     # Fill by label (raw y coordinates drifted by ~17px and landed in
-    # the next field, shifting every value one row down). Widen the
-    # mask to /24 FIRST and commit it, dismissing any Error dialog,
-    # so the new-network IP is accepted on the next step.
-    _field_by_label("Subnet Mask", mask)
-    sleep(0.4)
-    dismiss_error_dialog()
-    _field_by_label("IP Address", ip)
-    sleep(0.4)
-    dismiss_error_dialog()
-    _field_by_label("Default Gateway", gateway)
-    sleep(0.4)
-    dismiss_error_dialog()
-    _field_by_label("Subnet Mask", mask)
-    sleep(0.4)
-    dismiss_error_dialog()
+    # the next field, shifting every value one row down). Two passes
+    # of mask -> gateway -> IP: PT rejects the new IP while the old
+    # gateway/mask are still in effect (verified live: IP reverted to
+    # factory 192.168.1.1), but accepts it once mask+gateway from the
+    # previous pass are committed. Dismiss Error dialogs between steps.
+    for _pass in range(2):
+        _field_by_label("Subnet Mask", mask)
+        sleep(0.3)
+        dismiss_error_dialog()
+        _field_by_label("Default Gateway", gateway)
+        sleep(0.3)
+        dismiss_error_dialog()
+        _field_by_label("IP Address", ip)
+        sleep(0.3)
+        dismiss_error_dialog()
 
 
 def wlc_wizard(system_name: str, mgmt_ip: str, mask: str, gateway: str,
