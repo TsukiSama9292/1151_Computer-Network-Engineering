@@ -32,7 +32,7 @@ from pptx.util import Inches, Pt
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TEMPLATE = pathlib.Path(
-    "/tmp/opencode/template600.pptx")
+    "/home/user/Desktop/Smart-Pharma-Factory_指針儀表PoC_三階段簡報_2026-12-17.pptx")
 OUT = ROOT / "artifacts" / "wifi-security-1151.pptx"
 
 TEAL = RGBColor(0x1F, 0x7A, 0x6D)
@@ -45,16 +45,16 @@ DARKTXT = RGBColor(0xFF, 0xFF, 0xFF)
 DARKMUT = RGBColor(0xC9, 0xD2, 0xE8)
 
 FRAMES = {
-    "c1": pathlib.Path("/tmp/opencode/deck-c1.jpg"),
-    "c2": pathlib.Path("/tmp/opencode/deck-c2.jpg"),
-    "c3": pathlib.Path("/tmp/opencode/deck-c3.jpg"),
-    "c4": pathlib.Path("/tmp/opencode/deck-c4.jpg"),
-    "c5": pathlib.Path("/tmp/opencode/deck-c5.jpg"),
-    "c6": pathlib.Path("/tmp/opencode/deck-c6.jpg"),
+    "c1": HERE / "stills" / "c1.jpg",
+    "c2": HERE / "stills" / "c2.jpg",
+    "c3": HERE / "stills" / "c3.jpg",
+    "c4": HERE / "stills" / "c4.jpg",
+    "c5": HERE / "stills" / "c5.jpg",
+    "c6": HERE / "stills" / "c6.jpg",
     "b1": HERE / "diagrams" / "diagram-modes.png",
     "b2": HERE / "diagrams" / "diagram-8021x.png",
-    "ent": pathlib.Path("/tmp/opencode/slide-ent-linkinfo.png"),
-    "wlc": pathlib.Path("/tmp/opencode/slide-wlc-iface.png"),
+    "ent": HERE / "stills" / "ent.jpg",
+    "wlc": HERE / "stills" / "wlc.jpg",
 }
 # Teacher's original questions (verbatim, authoritative).
 Q1 = "Open Wi-Fi 與 WPA2-Personal 有什麼不同？"
@@ -218,12 +218,12 @@ def main() -> int:
     title_ph(s, "六個案例，各自自空白畫布重建")
     subhead(s, "每章：新增 → 接線 → 設定 → 關聯 → ping → 存檔（詳見第 10 頁矩陣時間戳）")
     cases = [
-        ("Case 1", "Open 成功", "01:03", FRAMES["c1"]),
-        ("Case 2", "PSK 正確", "01:31", FRAMES["c2"]),
-        ("Case 3", "PSK 錯誤", "02:00", FRAMES["c3"]),
-        ("Case 4", "Alice 成功", "02:42", FRAMES["c4"]),
-        ("Case 5", "Bob 成功", "03:39", FRAMES["c5"]),
-        ("Case 6", "企業錯誤密碼", "04:03", FRAMES["c6"]),
+        ("Case 1", "Open 成功", "01:04", FRAMES["c1"]),
+        ("Case 2", "PSK 正確", "01:26", FRAMES["c2"]),
+        ("Case 3", "PSK 錯誤", "01:51", FRAMES["c3"]),
+        ("Case 4", "Alice 成功", "02:28", FRAMES["c4"]),
+        ("Case 5", "Bob 成功", "03:11", FRAMES["c5"]),
+        ("Case 6", "企業錯誤密碼", "03:35", FRAMES["c6"]),
     ]
     for i, (title, desc, ts, img) in enumerate(cases):
         x = 0.62 + (i % 3) * 4.15
@@ -260,7 +260,7 @@ def main() -> int:
         "• 對應題目：Open Wi-Fi 與 WPA2-Personal 有什麼不同？",
         [("192.168.20.x", "DHCP 取得位址", TEAL),
          ("4 Reply", "ping 四次皆回覆", TEAL),
-         ("01:03", "成片起始時間戳", INK)],
+         ("01:04", "成片起始時間戳", INK)],
         "Case 1 結論：Open 無驗證無加密。")
 
     case_slide(
@@ -273,7 +273,7 @@ def main() -> int:
         "• 對應題目：Open 與 Personal 的差異（後半）",
         [("192.168.10.x", "DHCP 取得位址", TEAL),
          ("4 Reply", "ping 0% loss", TEAL),
-         ("01:25", "成片起始時間戳", INK)],
+         ("01:26", "成片起始時間戳", INK)],
         "Case 2 結論：正確密碼通過驗證後派生金鑰並以 AES 加密。")
 
     case_slide(
@@ -286,7 +286,7 @@ def main() -> int:
         "• 結論：Personal 密碼同時負責驗證與金鑰建立",
         [("169.254.x.x", "APIPA，無有效租約", RED),
          ("100% loss", "ping 四次逾時", RED),
-         ("01:50", "成片起始時間戳", INK)],
+         ("01:51", "成片起始時間戳", INK)],
         "Case 3 結論：密碼錯在驗證階段即失敗，後續無金鑰無加密。")
 
     # 7 enterprise alice/bob (two cards + linkinfo)
@@ -301,7 +301,7 @@ def main() -> int:
          "• WLC 2504＋LAP 3702i＋3560＋RADIUS\n"
          "• alice 經 802.1X 成功\n"
          "• 192.168.30.10、ping 4 Reply\n"
-         "• 成片 02:27", size=13)
+         "• 成片 02:28", size=13)
     rect(s, 10.05, 1.45, 2.68, 4.71)
     text(s, 10.3, 1.65, 2.2, 4.3,
          "Case 5｜bob\n"
@@ -352,13 +352,13 @@ def main() -> int:
     title_ph(s, "六案驗證矩陣")
     subhead(s, "成功看關聯＋IP＋ping；失敗看拒絕＋逾時（時間戳為成片起始）")
     rows = [
-        ("Case 1", "Open 成功", "OPEN-WIFI-1151 無密碼（01:03）",
+        ("Case 1", "Open 成功", "OPEN-WIFI-1151 無密碼（01:04）",
          "✓ 已關聯、ping Successful", "case1-open.pkt"),
-        ("Case 2", "PSK 正確", "HOME-WIFI-1151 + 正確密碼（01:25）",
+        ("Case 2", "PSK 正確", "HOME-WIFI-1151 + 正確密碼（01:26）",
          "✓ DHCP、ping 4 Reply", "case2-psk-correct.pkt"),
-        ("Case 3", "PSK 錯誤", "HOME-WIFI-1151 + 錯誤密碼（01:50）",
+        ("Case 3", "PSK 錯誤", "HOME-WIFI-1151 + 錯誤密碼（01:51）",
          "✗ No association", "case3-psk-wrong.pkt"),
-        ("Case 4", "Alice", "ENT-WIFI-1151 + alice（02:27）",
+        ("Case 4", "Alice", "ENT-WIFI-1151 + alice（02:28）",
          "✓ 192.168.30.10、ping 4 Reply", "case4-enterprise-alice.pkt"),
         ("Case 5", "Bob", "ENT-WIFI-1151 + bob（03:11）",
          "✓ VLAN30、ping 4 Reply", "case5-enterprise-bob.pkt"),

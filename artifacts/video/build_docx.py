@@ -2,7 +2,7 @@
 """Build the Word report (.docx) from the verified deliverables.
 
 Mirrors the deck + film: topic, six cases mapped to sub-questions
-1-a/1-b/1-c, 2-a/2-b, 3-a, 4, addressing table, verification matrix
+Case 1/Case 2/Case 3, Case 4/Case 5, Case 6, 4, addressing table, verification matrix
 with film timestamps, WLC stack description, and disclosed limits.
 Run with cosy-venv python: ~/tts-work/cosy-venv/bin/python build_docx.py
 """
@@ -88,49 +88,49 @@ def main() -> int:
     para(doc, "國立宜蘭大學｜115 學年度 第一學期｜人工智慧碩一 林宣佑｜"
               "教師：郭芳璋老師", align=WD_ALIGN_PARAGRAPH.CENTER)
     para(doc, "語音：CosyVoice3 克隆合成｜程式：Muse Ember 1.1 × OpenCode"
-              "（X11 GUI 操作）｜成片：wifi-security-1151-cleanrebuilt.mp4（292.6 秒）",
+              "（X11 GUI 操作）｜成片：wifi-security-115Case 3leanrebuilt.mp4（292.6 秒）",
          align=WD_ALIGN_PARAGRAPH.CENTER)
 
     heading(doc, "摘要", 1)
     para(doc, "本報告以 Packet Tracer 9.0.1 自空白畫布完整重建六個案例，"
               "每案在鏡頭前完成新增裝置、接線、設定、關聯、ping 與存檔，"
               "交付六份乾淨 .pkt 與一支 1080p 成片。四道小題的對應如下："
-              "1-a Open、1-b PSK 正確、1-c PSK 錯誤；2-a alice、2-b bob、"
-              "3-a 企業錯誤密碼；4 驗證與加密的先後關係。")
+              "Case 1 Open、Case 2 PSK 正確、Case 3 PSK 錯誤；Case 4 alice、Case 5 bob、"
+              "Case 6 企業錯誤密碼；4 驗證與加密的先後關係。")
 
-    heading(doc, "一、Open Wi-Fi（小題 1-a）與 WPA2-Personal（小題 1-b、1-c）", 1)
+    heading(doc, "一、Open Wi-Fi（小題 Case 1）與 WPA2-Personal（小題 Case 2、Case 3）", 1)
     bullets(doc, [
-        "1-a：OpenAP＋筆電＋伺服器自空白畫布建置，不設密碼與加密；"
+        "Case 1：OpenAP＋筆電＋伺服器自空白畫布建置，不設密碼與加密；"
         "筆電直接關聯、DHCP 取得 192.168.20.100–110、ping 伺服器 4 Reply。",
-        "1-b：HomeRouter 建立 HOME-WIFI-1151（WPA2-PSK/AES），"
+        "Case 2：HomeRouter 建立 HOME-WIFI-1151（WPA2-PSK/AES），"
         "筆電以正確密碼關聯、取得 192.168.10.100–110、ping 4 Reply。",
-        "1-c：同設定改錯密碼後無法關聯、僅得 169.254.x.x、ping 全逾時。",
-        "結論（1-a/1-b/1-c）：Open 無驗證無加密；Personal 驗證通過才派生金鑰並加密，密碼錯在驗證階段即失敗。",
+        "Case 3：同設定改錯密碼後無法關聯、僅得 169.254.x.x、ping 全逾時。",
+        "結論（Case 1/Case 2/Case 3）：Open 無驗證無加密；Personal 驗證通過才派生金鑰並加密，密碼錯在驗證階段即失敗。",
     ])
 
-    heading(doc, "二、WPA2-Enterprise（小題 2-a、2-b、3-a）", 1)
+    heading(doc, "二、WPA2-Enterprise（小題 Case 4、Case 5、Case 6）", 1)
     bullets(doc, [
         "堆疊：WLC 2504＋LAP 3702i＋Catalyst 3560＋Server-PT（RADIUS AAA）＋筆電；"
         "Switch Fa0/1、Fa0/3 為 trunk（native VLAN100、allowed 30,100），Fa0/5 access VLAN20。",
-        "2-a：alice 經 802.1X 關聯 ENT-WIFI-1151（WPA2-Enterprise），取得 192.168.30.10，ping 4 Reply。",
-        "2-b：bob 獨立帳密同樣成功；伺服器同時存在 alice 與 bob，可單獨撤銷。",
-        "3-a：錯誤密碼經 RADIUS 拒絕，No association、無有效 IP、ping 全逾時。",
-        "結論（2-a/2-b/3-a）：每人獨立帳號、RADIUS 集中 AAA；Accept 才放行並派生金鑰，Reject 直接拒絕。",
+        "Case 4：alice 經 802.1X 關聯 ENT-WIFI-1151（WPA2-Enterprise），取得 192.168.30.10，ping 4 Reply。",
+        "Case 5：bob 獨立帳密同樣成功；伺服器同時存在 alice 與 bob，可單獨撤銷。",
+        "Case 6：錯誤密碼經 RADIUS 拒絕，No association、無有效 IP、ping 全逾時。",
+        "結論（Case 4/Case 5/Case 6）：每人獨立帳號、RADIUS 集中 AAA；Accept 才放行並派生金鑰，Reject 直接拒絕。",
     ])
 
     heading(doc, "三、驗證與加密的關係（小題 4）", 1)
     para(doc, "順序是先驗證身分，成功後才派生本次連線的金鑰，金鑰有了才有加密。"
-              "沒有驗證就沒有金鑰，也就沒有加密保護（1-a）；共用密碼能加密但無法"
-              "區分身分（1-b、1-c）；每人帳號使金鑰來源綁定個人（2-a、2-b）；"
-              "驗證失敗則無金鑰、無加密（3-a）。")
+              "沒有驗證就沒有金鑰，也就沒有加密保護（Case 1）；共用密碼能加密但無法"
+              "區分身分（Case 2、Case 3）；每人帳號使金鑰來源綁定個人（Case 4、Case 5）；"
+              "驗證失敗則無金鑰、無加密（Case 6）。")
 
     heading(doc, "四、位址與設定總表", 1)
     table(doc, ["網路", "位址段", "DHCP 來源", "案例"], [
-        ["Home", "192.168.10.0/24", "HomeRouter 池 .100–110", "1-b、1-c"],
-        ["Open", "192.168.20.0/24", "OpenServer 池 .100–110", "1-a"],
-        ["管理網", "192.168.100.0/24", "Switch MGMT 池 .11–20", "2-a、2-b、3-a"],
-        ["VLAN30", "192.168.30.0/24", "Switch VLAN30 池 .10–20", "2-a、2-b、3-a"],
-        ["RADIUS", "172.31.1.0/24", "靜態 172.31.1.254", "2-a、2-b、3-a"],
+        ["Home", "192.168.10.0/24", "HomeRouter 池 .100–110", "Case 2、Case 3"],
+        ["Open", "192.168.20.0/24", "OpenServer 池 .100–110", "Case 1"],
+        ["管理網", "192.168.100.0/24", "Switch MGMT 池 .11–20", "Case 4、Case 5、Case 6"],
+        ["VLAN30", "192.168.30.0/24", "Switch VLAN30 池 .10–20", "Case 4、Case 5、Case 6"],
+        ["RADIUS", "172.31.1.0/24", "靜態 172.31.1.254", "Case 4、Case 5、Case 6"],
     ])
     para(doc, "關鍵值：WLC 管理 192.168.100.2、vlan30 192.168.30.2；"
               "RADIUS 172.31.1.254:1812，shared secret 與使用者密碼分開；"
@@ -138,12 +138,12 @@ def main() -> int:
 
     heading(doc, "五、六案驗證矩陣", 1)
     table(doc, ["小題", "案例", "成片時間戳", "結果", "乾淨檔案"], [
-        ["1-a", "Open 成功", "01:03", "✓ 關聯、ping Successful", "case1-open.pkt"],
-        ["1-b", "PSK 正確", "01:23", "✓ DHCP、ping 4 Reply", "case2-psk-correct.pkt"],
-        ["1-c", "PSK 錯誤", "01:49", "✗ No association", "case3-psk-wrong.pkt"],
-        ["2-a", "Alice", "02:28", "✓ 192.168.30.10、ping 4 Reply", "case4-enterprise-alice.pkt"],
-        ["2-b", "Bob", "03:15", "✓ VLAN30、ping 4 Reply", "case5-enterprise-bob.pkt"],
-        ["3-a", "企業錯誤密碼", "03:43", "✗ No association、ping 全逾時", "case6-enterprise-wrong.pkt"],
+        ["Case 1", "Open 成功", "01:04", "✓ 關聯、ping Successful", "case1-open.pkt"],
+        ["Case 2", "PSK 正確", "01:26", "✓ DHCP、ping 4 Reply", "case2-psk-correct.pkt"],
+        ["Case 3", "PSK 錯誤", "01:51", "✗ No association", "case3-psk-wrong.pkt"],
+        ["Case 4", "Alice", "02:28", "✓ 192.168.30.10、ping 4 Reply", "case4-enterprise-alice.pkt"],
+        ["Case 5", "Bob", "03:11", "✓ VLAN30、ping 4 Reply", "case5-enterprise-bob.pkt"],
+        ["Case 6", "企業錯誤密碼", "03:35", "✗ No association、ping 全逾時", "case6-enterprise-wrong.pkt"],
     ])
 
     heading(doc, "六、限制與揭露", 1)
@@ -155,8 +155,8 @@ def main() -> int:
     ])
 
     heading(doc, "七、結論", 1)
-    para(doc, "驗證是加密的門票：Open（1-a）無門，Personal（1-b、1-c）以共用密碼守門，"
-              "Enterprise（2-a、2-b、3-a）以每人帳號經 RADIUS 集中驗證。先驗證、再派生金鑰、"
+    para(doc, "驗證是加密的門票：Open（Case 1）無門，Personal（Case 2、Case 3）以共用密碼守門，"
+              "Enterprise（Case 4、Case 5、Case 6）以每人帳號經 RADIUS 集中驗證。先驗證、再派生金鑰、"
               "才加密 — 這是家庭 Wi-Fi 與企業 Wi-Fi 的根本差異。謝謝收看。")
 
     doc.save(str(OUT))

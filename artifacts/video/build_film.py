@@ -25,7 +25,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CASES = ROOT / "artifacts" / "cases"
 ANIM = ROOT / "animations" / "output"
-STILLS = pathlib.Path("/tmp/opencode/film-stills-v3")
+STILLS = HERE / "stills"
 NARR = HERE / "narration"
 SCRIPT = HERE / "script2.txt"
 OUT_FILM = ROOT / "artifacts" / "wifi-security-1151-cleanrebuilt.mp4"
@@ -45,41 +45,37 @@ CHAPTERS = {
 # Evidence windows (association/LinkInfo/ping/save) keep low speed;
 # other windows are scaled uniformly to fill the narration target.
 WINDOWS = {
-    "c1": [(12, 21, 2, False), (45, 60, 2, False), (248, 262, 1.5, True),
-           (435, 450, 2, True)],
-    "c2": [(28, 46, 2, False), (70, 95, 2, False), (318, 330, 1.5, True),
-           (602, 618, 2, True)],
-    "c3": [(28, 46, 2, False), (70, 95, 2, False), (188, 198, 1.5, True),
-           (234, 242, 1.5, True), (265, 273, 1.5, True),
-           (290, 298, 2, True)],
-    "c4": [(14, 22, 2, False), (42, 56, 2, False), (75, 90, 2.5, False),
-           (145, 160, 2.5, False), (235, 260, 2.5, False),
-           (360, 385, 2.5, False), (502, 512, 1.5, True),
-           (570, 588, 2, False), (628, 640, 1.5, True),
-           (663, 672, 1.5, True), (722, 740, 2, True)],
-    "c5": [(10, 22, 2, False), (42, 56, 2, False), (75, 90, 2.5, False),
-           (145, 160, 2.5, False), (235, 260, 2.5, False),
-           (360, 385, 2.5, False), (514, 521, 1.5, True),
-           (580, 605, 2, False), (638, 648, 1.5, True),
-           (673, 683, 1.5, True), (735, 759, 2, True)],
-    "c6": [(10, 22, 2, False), (42, 56, 2, False), (75, 90, 2.5, False),
-           (145, 160, 2.5, False), (235, 260, 2.5, False),
-           (360, 385, 2.5, False), (492, 500, 1.5, True),
-           (557, 582, 2, False), (608, 620, 1.5, True),
-           (643, 655, 1.5, True), (693, 712, 2, True)],
+    "c1": [(10, 26, 2, False), (37, 54, 2, False), (60, 105, 2.5, False),
+           (312, 322, 1.5, True), (427, 437, 1.5, True)],
+    "c2": [(25, 45, 2, False), (56, 90, 2, False), (120, 160, 2.5, False),
+           (455, 465, 1.5, True), (584, 594, 1.5, True)],
+    "c3": [(25, 45, 2, False), (57, 90, 2, False), (120, 160, 2.5, False),
+           (206, 216, 1.5, True), (267, 277, 1.5, True)],
+    "c4": [(8, 20, 2, False), (60, 95, 2.5, False), (115, 170, 2.5, False),
+           (190, 235, 2.5, False), (300, 380, 3, False),
+           (490, 520, 2.5, False), (610, 650, 2, False),
+           (700, 720, 1.5, True), (760, 785, 1.5, True)],
+    "c5": [(8, 20, 2, False), (60, 95, 2.5, False), (115, 170, 2.5, False),
+           (190, 235, 2.5, False), (300, 380, 3, False),
+           (490, 520, 2.5, False), (610, 650, 2, False),
+           (700, 720, 1.5, True), (760, 785, 1.5, True)],
+    "c6": [(8, 20, 2, False), (60, 95, 2.5, False), (115, 170, 2.5, False),
+           (190, 235, 2.5, False), (300, 380, 3, False),
+           (490, 520, 2.5, False), (610, 650, 2, False),
+           (700, 720, 1.5, True), (740, 765, 1.5, True)],
 }
 SEGMENTS = [  # (name, kind, source, narration)
     ("S0", "still", STILLS / "cover.jpg", "s0.wav"),
     ("S1", "still", STILLS / "topic.jpg", "s1.wav"),
-    # Chapter visuals are the NEW deck pages rendered at 150 dpi
-    # (1920x1080). No legacy film frames, no letterbox padding.
-    ("C1", "still", STILLS / "case1.jpg", "c1.wav"),
-    ("C2", "still", STILLS / "case2.jpg", "c2.wav"),
-    ("C3", "still", STILLS / "case3.jpg", "c3.wav"),
+    # Chapters use REAL operation-video montages (key-window policy
+    # in encode_segment); deck pages interleave as intro/bridges.
+    ("C1", "chapter", CHAPTERS["c1"], "c1.wav"),
+    ("C2", "chapter", CHAPTERS["c2"], "c2.wav"),
+    ("C3", "chapter", CHAPTERS["c3"], "c3.wav"),
     ("B1", "still", STILLS / "modes.jpg", "b1.wav"),
-    ("C4", "still", STILLS / "case45.jpg", "c4.wav"),
-    ("C5", "still", STILLS / "case45.jpg", "c5.wav"),
-    ("C6", "still", STILLS / "case6diag.jpg", "c6.wav"),
+    ("C4", "chapter", CHAPTERS["c4"], "c4.wav"),
+    ("C5", "chapter", CHAPTERS["c5"], "c5.wav"),
+    ("C6", "chapter", CHAPTERS["c6"], "c6.wav"),
     ("B2", "still", STILLS / "diagram-8021x.jpg", "b2.wav"),
     ("S-OUT", "still", STILLS / "closing.jpg", "s-out.wav"),
 ]
@@ -142,16 +138,7 @@ def encode_segment(src: pathlib.Path, kind: str, narr: pathlib.Path,
              *enc, str(out)])
         return
     if not src.exists():
-        still = pathlib.Path("/tmp/opencode/case-stills") / f"{name.lower()}-clean.jpg"
-        run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", "30",
-             "-i", str(still), "-i", str(narr),
-             "-filter_complex",
-             f"[0:v]tpad=stop_mode=clone:stop_duration={target:.3f},"
-             f"trim=end={target:.3f},settb=AVTB,fps=30,format=yuv420p[vout];{audio}",
-             "-map", "[vout]", "-map", "[aout]", "-t", f"{target:.3f}",
-             *enc, str(out)])
-        print(f"  {out.stem}: still-fallback {still.name} target={target:.1f}s", flush=True)
-        return
+        raise FileNotFoundError(f"chapter source missing: {src}")
     # chapter: key-window montage extracted one window at a time
     # (multi-trim graph on one long input stalls), then concatenated.
     # Policy: evidence windows preferred at <=3x (base speeds 1.5-2x,
@@ -278,7 +265,7 @@ def parse_display_script() -> dict[str, str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--work-dir", type=pathlib.Path,
-                    default=pathlib.Path("/tmp/opencode/film-work"))
+                    default=ROOT / "artifacts" / ".tmp" / "film-work")
     args = ap.parse_args()
     work = args.work_dir
     work.mkdir(parents=True, exist_ok=True)
@@ -317,17 +304,10 @@ def main() -> int:
          "-i", str(list_file), "-c", "copy", str(nosub)])
     srt_text = build_srt(timeline, display)
     OUT_SRT.write_text(srt_text, encoding="utf-8")
-    # Opaque black backing box + white text: identical contrast on
-    # dark cover slides, light diagrams, and PT screen captures.
-    style = ("FontName=Noto Sans CJK TC,FontSize=17,"
-             "PrimaryColour=&HFFFFFF,OutlineColour=&H00000000,"
-             "BorderStyle=3,Outline=2,Shadow=0,BackColour=&HFF000000,"
-             "Alignment=2,MarginV=36,WrapStyle=2")
-    run(["ffmpeg", "-y", "-v", "error", "-i", str(nosub),
-         "-vf", f"subtitles={OUT_SRT}:force_style='{style}'",
-         "-c:v", "libx264", "-crf", "17", "-preset", "medium",
-         "-pix_fmt", "yuv420p", "-c:a", "copy",
-         "-movflags", "+faststart", str(OUT_FILM)])
+    # External subtitles only (no burn-in): ship the clean concat
+    # as the film; the generated SRT sits alongside it.
+    import shutil
+    shutil.copyfile(nosub, OUT_FILM)
     (HERE / "timestamps.json").write_text(
         json.dumps({k: {"start": round(v[0], 2), "end": round(v[1], 2)}
                     for k, v in timeline.items()}, ensure_ascii=False,
