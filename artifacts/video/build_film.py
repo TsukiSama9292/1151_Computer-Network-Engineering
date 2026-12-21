@@ -140,7 +140,7 @@ def encode_segment(src: pathlib.Path, kind: str, narr: pathlib.Path,
              *enc, str(out)])
         return
     if not src.exists():
-        still = pathlib.Path("/tmp/opencode/case-stills") / f"{name.lower()}-1080.jpg"
+        still = pathlib.Path("/tmp/opencode/case-stills") / f"{name.lower()}-clean.jpg"
         run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", "30",
              "-i", str(still), "-i", str(narr),
              "-filter_complex",
@@ -216,6 +216,28 @@ def srt_time(sec: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
+def _shorten(text: str, limit: int = 34) -> list[str]:
+    """Split one sentence into short display cues (comma/semicolon
+    clauses), so the screen shows only the clause being spoken."""
+    parts = [s for s in re.split(r"(?<=[，、；：])", text) if s.strip()]
+    out: list[str] = []
+    buf = ""
+    for part in parts:
+        if len(buf) + len(part) <= limit:
+            buf += part
+        else:
+            if buf:
+                out.append(buf)
+            # hard-split overlong clause by character count
+            while len(part) > limit:
+                out.append(part[:limit])
+                part = part[limit:]
+            buf = part
+    if buf:
+        out.append(buf)
+    return out
+
+
 def build_srt(timeline: dict[str, tuple[float, float]],
               display_text: dict[str, str]) -> str:
     cues: list[str] = []
@@ -223,10 +245,13 @@ def build_srt(timeline: dict[str, tuple[float, float]],
     for name, (start, end) in timeline.items():
         text = display_text[name]
         sentences = [s for s in re.split(r"(?<=[。！？])", text) if s.strip()]
-        dur = end - start
-        total_chars = sum(len(s) for s in sentences) or 1
-        t = start
+        shorts: list[str] = []
         for sent in sentences:
+            shorts.extend(_shorten(sent.strip()))
+        dur = end - start
+        total_chars = sum(len(s) for s in shorts) or 1
+        t = start
+        for sent in shorts:
             span = dur * len(sent) / total_chars
             cues.append(f"{idx}\n{srt_time(t)} --> {srt_time(t + span)}\n"
                         f"{sent.strip()}\n")
@@ -290,9 +315,10 @@ def main() -> int:
          "-i", str(list_file), "-c", "copy", str(nosub)])
     srt_text = build_srt(timeline, display)
     OUT_SRT.write_text(srt_text, encoding="utf-8")
-    style = ("FontName=Noto Sans CJK TC,FontSize=15,"
+    style = ("FontName=Noto Sans CJK TC,FontSize=17,"
              "PrimaryColour=&HFFFFFF,OutlineColour=&H80000000,"
-             "BorderStyle=1,Outline=1.5,Alignment=2,MarginV=28")
+             "BorderStyle=1,Outline=1.5,BackColour=&H80000000,"
+             "Alignment=2,MarginV=36,WrapStyle=2")
     run(["ffmpeg", "-y", "-v", "error", "-i", str(nosub),
          "-vf", f"subtitles={OUT_SRT}:force_style='{style}'",
          "-c:v", "libx264", "-crf", "17", "-preset", "medium",
