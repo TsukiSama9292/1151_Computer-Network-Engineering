@@ -219,11 +219,11 @@ def main() -> int:
     subhead(s, "每章：新增 → 接線 → 設定 → 關聯 → ping → 存檔（詳見第 10 頁矩陣時間戳）")
     cases = [
         ("Case 1", "Open 成功", "01:04", FRAMES["c1"]),
-        ("Case 2", "PSK 正確", "01:28", FRAMES["c2"]),
-        ("Case 3", "PSK 錯誤", "01:53", FRAMES["c3"]),
-        ("Case 4", "Alice 成功", "02:31", FRAMES["c4"]),
-        ("Case 5", "Bob 成功", "03:14", FRAMES["c5"]),
-        ("Case 6", "企業錯誤密碼", "03:38", FRAMES["c6"]),
+        ("Case 2", "PSK 正確", "01:29", FRAMES["c2"]),
+        ("Case 3", "PSK 錯誤", "01:55", FRAMES["c3"]),
+        ("Case 4", "Alice 成功", "02:35", FRAMES["c4"]),
+        ("Case 5", "Bob 成功", "03:22", FRAMES["c5"]),
+        ("Case 6", "企業錯誤密碼", "03:47", FRAMES["c6"]),
     ]
     for i, (title, desc, ts, img) in enumerate(cases):
         x = 0.62 + (i % 3) * 4.15
@@ -273,7 +273,7 @@ def main() -> int:
         "• 對應題目：Open 與 Personal 的差異（後半）",
         [("192.168.10.x", "DHCP 取得位址", TEAL),
          ("4 Reply", "ping 0% loss", TEAL),
-         ("01:28", "成片起始時間戳", INK)],
+         ("01:29", "成片起始時間戳", INK)],
         "Case 2 結論：正確密碼通過驗證後派生金鑰並以 AES 加密。")
 
     case_slide(
@@ -286,7 +286,7 @@ def main() -> int:
         "• 結論：Personal 密碼同時負責驗證與金鑰建立",
         [("169.254.x.x", "APIPA，無有效租約", RED),
          ("100% loss", "ping 四次逾時", RED),
-         ("01:53", "成片起始時間戳", INK)],
+         ("01:55", "成片起始時間戳", INK)],
         "Case 3 結論：密碼錯在驗證階段即失敗，後續無金鑰無加密。")
 
     # 7 enterprise alice/bob (two cards + linkinfo)
@@ -301,14 +301,14 @@ def main() -> int:
          "• WLC 2504＋LAP 3702i＋3560＋RADIUS\n"
          "• alice 經 802.1X 成功\n"
          "• 192.168.30.10、ping 4 Reply\n"
-         "• 成片 02:31", size=13)
+         "• 成片 02:35", size=13)
     rect(s, 10.05, 1.45, 2.68, 4.71)
     text(s, 10.3, 1.65, 2.2, 4.3,
          "Case 5｜bob\n"
          "• 伺服器同時存在 alice 與 bob\n"
          "• bob 獨立帳密成功連線\n"
          "• 可單獨撤銷該帳號\n"
-         "• 成片 03:14", size=13)
+         "• 成片 03:22", size=13)
     stat_card(s, 0.62, 6.3, 3.82, "172.31.1.254:1812", "RADIUS 集中 AAA", TEAL)
     stat_card(s, 4.76, 6.3, 3.82, "192.168.30.10", "alice 取得位址", TEAL)
     stat_card(s, 8.9, 6.3, 3.82, "2 帳號並存", "伺服器可分別管理", INK)
@@ -329,7 +329,7 @@ def main() -> int:
          "• Simulation Access-Reject 未拍到，以畫面證據為準", size=13)
     stat_card(s, 0.62, 6.3, 3.82, "No association", "無法關聯", RED)
     stat_card(s, 4.76, 6.3, 3.82, "100% loss", "ping 全逾時", RED)
-    stat_card(s, 8.9, 6.3, 3.82, "03:38", "成片起始時間戳", INK)
+    stat_card(s, 8.9, 6.3, 3.82, "03:47", "成片起始時間戳", INK)
     notes(s, "Case 6：驗證不過不放行，也不會派生金鑰。右下 Access-Reject 分支即本頁結果。")
 
     # 9 auth->key->enc: NEW diagram-modes card (no legacy animation frame)
@@ -354,15 +354,15 @@ def main() -> int:
     rows = [
         ("Case 1", "Open 成功", "OPEN-WIFI-1151 無密碼（01:04）",
          "✓ 已關聯、ping Successful", "case1-open.pkt"),
-        ("Case 2", "PSK 正確", "HOME-WIFI-1151 + 正確密碼（01:28）",
+        ("Case 2", "PSK 正確", "HOME-WIFI-1151 + 正確密碼（01:29）",
          "✓ DHCP、ping 4 Reply", "case2-psk-correct.pkt"),
-        ("Case 3", "PSK 錯誤", "HOME-WIFI-1151 + 錯誤密碼（01:53）",
+        ("Case 3", "PSK 錯誤", "HOME-WIFI-1151 + 錯誤密碼（01:55）",
          "✗ No association", "case3-psk-wrong.pkt"),
-        ("Case 4", "Alice", "ENT-WIFI-1151 + alice（02:31）",
+        ("Case 4", "Alice", "ENT-WIFI-1151 + alice（02:35）",
          "✓ 192.168.30.10、ping 4 Reply", "case4-enterprise-alice.pkt"),
-        ("Case 5", "Bob", "ENT-WIFI-1151 + bob（03:14）",
+        ("Case 5", "Bob", "ENT-WIFI-1151 + bob（03:22）",
          "✓ VLAN30、ping 4 Reply", "case5-enterprise-bob.pkt"),
-        ("Case 6", "企業錯誤密碼", "ENT-WIFI-1151 + 錯密碼（03:38）",
+        ("Case 6", "企業錯誤密碼", "ENT-WIFI-1151 + 錯密碼（03:47）",
          "✗ No association、ping 全逾時", "case6-enterprise-wrong.pkt"),
     ]
     y = 1.55

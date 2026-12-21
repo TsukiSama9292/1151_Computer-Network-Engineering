@@ -13,25 +13,25 @@ CosyVoice3 實際輸入稿（與 script2.txt 顯示稿的差異僅為讀音修�
 本片共有六個案例：第一，Open WiFi 不設密碼直接連線；第二與第三，WPA two Personal 使用家庭共用密碼，分別測試正確與錯誤密碼；第四到第六，改用企業級的無線控制器 WLC、輕量型存取點與 RADIUS 伺服器，以 WPA two Enterprise 加八零二點一 X 驗證，依序測試 alice、bob 兩個獨立帳號成功連線，以及錯誤密碼被拒絕。影片必須回答四個必答問題：Open WiFi 與 WPA two Personal 的不同、Personal 與 Enterprise 的差異、RADIUS 的用途，以及驗證與加密的關係。
 
 [C1]
-第一章，Open WiFi。畫面中從空白畫布新增存取點、筆電與伺服器並接線，不設定任何密碼與加密。筆電直接連線到 SSID，取得 DHCP 位址後 ping 伺服器四次皆有回覆。結論：Open WiFi 沒有驗證也沒有加密，流量是明文的，任何人都能連線，這是第一題的左半邊。
+Case One，Open WiFi。畫面中從空白畫布新增存取點、筆電與伺服器並接線，不設定任何密碼與加密。筆電直接連線到 SSID，取得 DHCP 位址後 ping 伺服器四次皆有回覆。結論：Open WiFi 沒有驗證也沒有加密，流量是明文的，任何人都能連線，這是第一題的左半邊。
 
 [C2]
-第二章，WPA two Personal 正確密碼。畫面中用家用無線路由器建立 SSID，設定 WPA two PSK 與 AES 加密，筆電輸入正確的家庭密碼後關聯成功，取得位址並成功 ping，Link Information 顯示 WPA two Personal 與正確 IP。結論：密碼正確才能在驗證階段通過並派生金要，之後的流量以 AES 加密。
+Case Two，WPA two Personal 正確密碼。畫面中用家用無線路由器建立 SSID，設定 WPA two PSK 與 AES 加密，筆電輸入正確的家庭密碼後關聯成功，取得位址並成功 ping，Link Information 顯示 WPA two Personal 與正確 IP。結論：密碼正確才能在驗證階段通過並派生金要，之後的流量以 AES 加密。
 
 [C3]
-第三章，WPA two Personal 密碼錯誤。同樣的設定，只把筆電密碼改成錯誤值。畫面顯示無法關聯，ipconfig 只得到連結本地位址，ping 四次全部逾時。結論：Personal 的共用密碼同時負責驗證與金要建立，密碼錯就在第一關失敗，後續沒有金要、也沒有加密通道，這是第一題的右半邊——有驗證、且驗證過了才有加密保護。
+Case Three，WPA two Personal 密碼錯誤。同樣的設定，只把筆電密碼改成錯誤值。畫面顯示無法關聯，ipconfig 只得到連結本地位址，ping 四次全部逾時。結論：Personal 的共用密碼同時負責驗證與金要建立，密碼錯就在第一關失敗，後續沒有金要、也沒有加密通道，這是第一題的右半邊——有驗證、且驗證過了才有加密保護。
 
 [B1]
 小結第一題：Open 模式沒有大門，WPA two Personal 有一道共用密碼大門，密碼對了才進得去，進去後流量全程加密。
 
 [C4]
-第四章，企業模式 alice。畫面中從空白畫布重建完整堆疊：WLC 二五零四、LAP 三七零二 i、交換器與 RADIUS 伺服器。WLC 建立 ENT-WIFI，並以 WPA two Enterprise 指向 RADIUS；伺服器上建立 alice 帳號，WLC 與伺服器之間用另一組 shared secret 互信，兩者不要混為一談。LAP 向 WLC 註冊後，筆電以 alice 帳密經八零二點一 X 驗證成功，取得 VLAN 三十位址並 ping 通伺服器。結論：第二題，企業模式改用每人獨立帳號；第三題，RADIUS 集中負責驗證、授權與記錄，Accept 才放行並派生金要。
+Case Four，企業模式 alice。畫面中從空白畫布重建完整堆疊：WLC 二五零四、LAP 三七零二 i、交換器與 RADIUS 伺服器。WLC 建立 ENT-WIFI，並以 WPA two Enterprise 指向 RADIUS；伺服器上建立 alice 帳號，WLC 與伺服器之間用另一組 shared secret 互信，兩者不要混為一談。LAP 向 WLC 註冊後，筆電以 alice 帳密經八零二點一 X 驗證成功，取得 VLAN 三十位址並 ping 通伺服器。結論：第二題，企業模式改用每人獨立帳號；第三題，RADIUS 集中負責驗證、授權與記錄，Accept 才放行並派生金要。
 
 [C5]
-第五章，企業模式 bob。同樣的堆疊從空白畫布重建，伺服器上同時有 alice 與 bob 兩個帳號，筆電這次改用 bob 的獨立帳密連線，一樣取得 VLAN 三十位址並 ping 成功。結論：每個人的密碼彼此獨立，離職或密碼外流時可以只撤銷該帳號，不必更換全區共用密碼，這也是第二題中央管理的意義。
+Case Five，企業模式 bob。同樣的堆疊從空白畫布重建，伺服器上同時有 alice 與 bob 兩個帳號，筆電這次改用 bob 的獨立帳密連線，一樣取得 VLAN 三十位址並 ping 成功。結論：每個人的密碼彼此獨立，離職或密碼外流時可以只撤銷該帳號，不必更換全區共用密碼，這也是第二題中央管理的意義。
 
 [C6]
-第六章，企業錯誤密碼。堆疊照樣完整建立，伺服器備有 alice 帳號，但筆電輸入錯誤的密碼。畫面顯示 RADIUS 驗證未過、無法關聯，沒有取得有效位址，ping 全部逾時。結論：第三題，RADIUS 回應 Reject 就直接拒絕，驗證不過不放行，也不會派生出金要。
+Case Six，企業錯誤密碼。堆疊照樣完整建立，伺服器備有 alice 帳號，但筆電輸入錯誤的密碼。畫面顯示 RADIUS 驗證未過、無法關聯，沒有取得有效位址，ping 全部逾時。結論：第三題，RADIUS 回應 Reject 就直接拒絕，驗證不過不放行，也不會派生出金要。
 
 [B2]
 最後看概念：順序是先驗證你是誰，成功後才派生這次連線的金要，金要有才有加密。沒有驗證，就沒有金要，也就沒有加密保護。

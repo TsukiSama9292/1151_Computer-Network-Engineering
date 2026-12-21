@@ -2,7 +2,7 @@
 
 驗證環境：Packet Tracer 9.0.1；解碼器 pt9.py（byte-exact roundtrip，
 工作區 `artifacts/tools/packet-tracer-pkt-format/`）；
-成片 artifacts/wifi-security-1151-cleanrebuilt.mp4（295.7 秒，1920x1080）。
+成片 artifacts/wifi-security-1151-cleanrebuilt.mp4（304.2 秒，1920x1080）。
 六章錄影與 .pkt 皆存於工作區 `artifacts/cases/recordings/clean/` 與
 `artifacts/cases/clean/`（不經 /tmp）；本批為 2026-12-21 修正座標後重錄。
 
@@ -24,24 +24,24 @@ artifacts/.tmp/repair-backups/）。裝置清單皆只含本案例
 
 ## 每章證據（抽幀複核）
 
-- Case 1（成片 01:04–01:28）：拖放裝置、AP/Server 設定、Simulation
+- Case 1（成片 01:04–01:29）：拖放裝置、AP/Server 設定、Simulation
   關聯/DHCP/ping 事件流、ipconfig 192.168.20.100、存檔入鏡。
-- Case 2（01:28–01:53）：HomeRouter 設定、正確密碼關聯、DHCP、ping 4 Reply。
-- Case 3（01:53–02:19）：錯誤密碼無法關聯、APIPA、ping 全逾時。
-- Case 4（02:31–03:14）：WLC wizard、介面綁定 vlan30、LAP 註冊、
+- Case 2（01:29–01:55）：HomeRouter 設定、正確密碼關聯、DHCP、ping 4 Reply。
+- Case 3（01:55–02:23）：錯誤密碼無法關聯、APIPA、ping 全逾時。
+- Case 4（02:35–03:22）：WLC wizard、介面綁定 vlan30、LAP 註冊、
   alice EAP 關聯、LinkInfo（192.168.30.10）、ping 4 Reply、存檔入鏡。
-- Case 5（03:14–03:38）：同堆疊重建、bob 關聯、VLAN30 租約、ping 成功。
-- Case 6（03:38–04:00）：錯誤密碼設定、DHCP request failed、ping 逾時；
+- Case 5（03:22–03:47）：同堆疊重建、bob 關聯、VLAN30 租約、ping 成功。
+- Case 6（03:47–04:09）：錯誤密碼設定、DHCP request failed、ping 逾時；
   Simulation Access-Reject 未拍到（已嘗試，字幕註記見成片結論段）。
 
 ## 成片與簡報規格
 
-- 成片：1920x1080、h264 30fps、AAC stereo、295.7 秒；章節為真實錄影
+- 成片：1920x1080、h264 30fps、AAC stereo、304.2 秒；章節為真實錄影
   窗口蒙太奇（設定段加速、證據段低速），封面/主題/橋段/結尾為新簡報頁；
   字幕僅外掛 SRT（wifi-security-1151-cleanrebuilt.srt），畫面不燒錄字幕；
   字幕時間經 ASR（SenseVoice）逐條對齊至實際發音（align_srt.py）。
 - 簡報：11 頁 PPTX 與 11 頁 PDF 一致；第 10 頁矩陣含新成片時間戳
-  （01:04/01:28/01:53/02:31/03:14/03:38）與對應乾淨 .pkt 檔名。
+  （01:04/01:29/01:55/02:35/03:22/03:47）與對應乾淨 .pkt 檔名。
 - 動畫橋段：Case3 後（B1）與 Case6 後（B2）各一，不取代操作畫面。
 
 ## 待學生確認（未勾選前不宣稱完成）
