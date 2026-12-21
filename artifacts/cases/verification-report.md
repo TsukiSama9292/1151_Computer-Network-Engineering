@@ -2,7 +2,7 @@
 
 驗證環境：Packet Tracer 9.0.1；解碼器 pt9.py（byte-exact roundtrip，
 工作區 `artifacts/tools/packet-tracer-pkt-format/`）；
-成片 artifacts/wifi-security-1151-cleanrebuilt.mp4（301.4 秒，1920x1080）。
+成片 artifacts/wifi-security-1151-cleanrebuilt.mp4（301.2 秒，1920x1080）。
 六章錄影與 .pkt 皆存於工作區 `artifacts/cases/recordings/clean/` 與
 `artifacts/cases/clean/`（不經 /tmp）；本批為 2026-12-21 修正座標後重錄。
 
@@ -36,7 +36,7 @@ artifacts/.tmp/repair-backups/）。裝置清單皆只含本案例
 
 ## 成片與簡報規格
 
-- 成片：1920x1080、h264 30fps、AAC stereo、301.4 秒；章節為真實錄影
+- 成片：1920x1080、h264 30fps、AAC stereo、301.2 秒；章節為真實錄影
   窗口蒙太奇（設定段加速、證據段低速），封面/主題/橋段/結尾為新簡報頁；
   字幕僅外掛 SRT（wifi-security-1151-cleanrebuilt.srt），畫面不燒錄字幕；
   字幕時間經 ASR（SenseVoice）逐條對齊至實際發音（align_srt.py）。

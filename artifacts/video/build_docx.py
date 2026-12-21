@@ -88,7 +88,7 @@ def main() -> int:
     para(doc, "國立宜蘭大學｜115 學年度 第一學期｜人工智慧碩一 林宣佑｜"
               "教師：郭芳璋老師", align=WD_ALIGN_PARAGRAPH.CENTER)
     para(doc, "語音：CosyVoice3 克隆合成｜程式：Muse Ember 1.1 × OpenCode"
-              "（X11 GUI 操作）｜成片：wifi-security-115Case 3leanrebuilt.mp4（301.4 秒）",
+              "（X11 GUI 操作）｜成片：wifi-security-115Case 3leanrebuilt.mp4（301.2 秒）",
          align=WD_ALIGN_PARAGRAPH.CENTER)
 
     heading(doc, "摘要", 1)
