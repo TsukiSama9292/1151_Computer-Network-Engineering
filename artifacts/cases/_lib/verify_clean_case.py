@@ -22,7 +22,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 PT9 = pathlib.Path(os.environ.get(
-    "PT9_PY", "/tmp/opencode/packet-tracer-pkt-format/pt9.py"))
+    "PT9_PY", str(pathlib.Path(__file__).resolve().parents[2] / "tools" / "packet-tracer-pkt-format" / "pt9.py")))
 TEMPLATE_DEVICE = "Power Distribution Device0"
 
 PERSONAL_PASSPHRASE = "homepass1151"

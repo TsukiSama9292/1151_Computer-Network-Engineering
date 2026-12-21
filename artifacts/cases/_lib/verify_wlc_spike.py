@@ -37,7 +37,7 @@ import sys
 import tempfile
 
 PT9 = pathlib.Path(os.environ.get(
-    "PT9_PY", "/tmp/opencode/packet-tracer-pkt-format/pt9.py"))
+    "PT9_PY", str(pathlib.Path(__file__).resolve().parents[2] / "tools" / "packet-tracer-pkt-format" / "pt9.py")))
 DEFAULT_PKT = pathlib.Path.home() / "pt/saves/spike-wlc822-topo.pkt"
 
 SSID = "ENT-WIFI-1151"

@@ -24,3 +24,5 @@ __pycache__/
 *.wt/
 .DS_Store
 audio/
+
+artifacts/.tmp/

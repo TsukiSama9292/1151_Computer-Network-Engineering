@@ -33,10 +33,10 @@ xt = importlib.util.module_from_spec(mod_spec)
 mod_spec.loader.exec_module(xt)
 
 PT9 = pathlib.Path(os.environ.get(
-    "PT9_PY", "/tmp/opencode/packet-tracer-pkt-format/pt9.py"))
+    "PT9_PY", str(pathlib.Path(__file__).resolve().parents[2] / "tools" / "packet-tracer-pkt-format" / "pt9.py")))
 SAVES = pathlib.Path.home() / "pt/saves"
 OUT_NAME = "spike-drag-test.pkt"
-OUT_XML = pathlib.Path("/tmp/opencode/spike-drag-test.xml")
+OUT_XML = pathlib.Path(__file__).resolve().parents[2] / ".tmp" / "spike-drag-test.xml"
 
 # Measured palette/canvas coordinates (1920x1080 maximized, spike session).
 WIRELESS_SUBCAT = (140, 1015)
@@ -56,7 +56,7 @@ def fresh_blank_pt():
     time.sleep(2)
     subprocess.run(["pkill", "-9", "-x", "PacketTracer"], check=False)
     time.sleep(1)
-    log = open("/tmp/opencode/pt-spike-drag-harness.log", "wb")
+    log = open(pathlib.Path(__file__).resolve().parents[2] / ".tmp" / "pt-spike-drag-harness.log", "wb")
     proc = subprocess.Popen(["packettracer"], stdout=log, stderr=log)
     deadline = time.time() + 90
     while time.time() < deadline:

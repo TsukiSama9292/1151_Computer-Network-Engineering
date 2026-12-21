@@ -28,7 +28,7 @@ import sys
 import tempfile
 
 PT9 = pathlib.Path(os.environ.get(
-    "PT9_PY", "/tmp/opencode/packet-tracer-pkt-format/pt9.py"))
+    "PT9_PY", str(pathlib.Path(__file__).resolve().parents[2] / "tools" / "packet-tracer-pkt-format" / "pt9.py")))
 
 POOL = (
     "<ASSOCIATED_PORTS><ASSOCIATED_PORT><NAME>Vlan1</NAME><DHCP_SERVER>"

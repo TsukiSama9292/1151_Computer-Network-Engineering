@@ -23,6 +23,8 @@ import atspi_probe as ap  # noqa: E402
 import xtest as xt  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
+TMP_DIR = HERE.parent.parent / ".tmp"
+TMP_DIR.mkdir(parents=True, exist_ok=True)
 RECORD_SH = HERE / "record_window.sh"
 PT_APPIMAGE = pathlib.Path("/opt/pt/packettracer.AppImage")
 DISPLAY = os.environ.get("DISPLAY", ":0")
@@ -33,8 +35,8 @@ XAUTHORITY = os.environ.get("XAUTHORITY", str(pathlib.Path.home() / ".Xauthority
 # open_device kept double-clicking an already-open window.
 os.environ.setdefault("DISPLAY", DISPLAY)
 os.environ.setdefault("XAUTHORITY", XAUTHORITY)
-PT_LOG = pathlib.Path("/tmp/opencode/pt9-driver.log")
-PIDFILE = pathlib.Path("/tmp/pt-record.pid")
+PT_LOG = TMP_DIR / "pt9-driver.log"
+PIDFILE = TMP_DIR / "pt-record.pid"
 
 DEVICE_WINDOW_RECT = (610, 178, 700, 680)
 CLOSE_X = (1297, 159)
@@ -444,7 +446,7 @@ def open_device(cx: float, cy: float, timeout: float = 6.0) -> None:
 
     Two separate clicks (hold 0.10s, 0.16s apart — the rhythm proven in
     Tickets 07-09), then poll device_window_xwin() every 0.2s up to
-    `timeout`. If still closed: screenshot to /tmp/opencode/open-fail.png,
+    `timeout`. If still closed: screenshot to artifacts/.tmp/open-fail.png,
     log, clear stray windows, try next offset. Never re-click blindly:
     a second double-click on an icon whose window is already open
     toggles it closed (the stall the user observed).
@@ -478,7 +480,7 @@ def open_device(cx: float, cy: float, timeout: float = 6.0) -> None:
                     f"attempt {attempt} at ({cx},{cy})")
                 return
             time.sleep(0.2)
-        shot = pathlib.Path("/tmp/opencode/open-fail.png")
+        shot = TMP_DIR / "open-fail.png"
         try:
             screenshot(shot)
         except Exception:
@@ -488,7 +490,7 @@ def open_device(cx: float, cy: float, timeout: float = 6.0) -> None:
         close_stray_pdu_windows()
         close_palette_dialog()
     raise RuntimeError(f"device window did not open at ({cx},{cy}) "
-                       f"(see /tmp/opencode/open-fail.png)")
+                       f"(see artifacts/.tmp/open-fail.png)")
 
 
 def dismiss_error_dialog() -> bool:
@@ -1684,7 +1686,7 @@ def open_server_web_browser() -> None:
     xt.click(hits[0]["cx"], hits[0]["cy"], settle=1.2)
 
 
-def _white_bands(path: str = "/tmp/opencode/_wizbands.png") -> list[tuple[int, int]]:
+def _white_bands(path: str = str(TMP_DIR / "_wizbands.png")) -> list[tuple[int, int]]:
     """Centers of white input-field bands in the WLC wizard viewport.
 
     The Server Web Browser content is NOT exposed via AT-SPI (verified
@@ -1743,7 +1745,7 @@ def _wait_wizard_creds(timeout: float = 35.0):
     return []
 
 
-def _lime_login_center(path: str = "/tmp/opencode/_loginlime.png"):
+def _lime_login_center(path: str = str(TMP_DIR / "_loginlime.png")):
     """Center of the lime-green WLC welcome Login button, or None.
 
     Sampled live from the spike pkt login page: button color
