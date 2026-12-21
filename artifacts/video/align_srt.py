@@ -179,10 +179,14 @@ def main() -> int:
     seg_names = list(timeline.keys())
 
     def seg_of(t: float) -> str:
-        # Half-open intervals: a cue starting exactly at a boundary
-        # belongs to the NEXT segment (the previous ends there).
-        for name in seg_names:
-            if timeline[name]["start"] <= t < timeline[name]["end"]:
+        # Reverse-order with a small lead tolerance: a cue starting
+        # at/near a boundary belongs to the NEXT segment. (Forward
+        # half-open matching mis-assigned boundary cues to the
+        # previous segment when timestamps.json rounding shifted
+        # the boundary by a millisecond — corrupting the whole
+        # chapter's alignment.)
+        for name in reversed(seg_names):
+            if timeline[name]["start"] - 0.6 <= t < timeline[name]["end"]:
                 return name
         return seg_names[-1]
 
