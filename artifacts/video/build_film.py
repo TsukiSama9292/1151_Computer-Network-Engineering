@@ -71,13 +71,15 @@ WINDOWS = {
 SEGMENTS = [  # (name, kind, source, narration)
     ("S0", "still", STILLS / "cover.jpg", "s0.wav"),
     ("S1", "still", STILLS / "topic.jpg", "s1.wav"),
-    ("C1", "chapter", CHAPTERS["c1"], "c1.wav"),
-    ("C2", "chapter", CHAPTERS["c2"], "c2.wav"),
-    ("C3", "chapter", CHAPTERS["c3"], "c3.wav"),
-    ("B1", "still", STILLS / "diagram-modes.jpg", "b1.wav"),
-    ("C4", "chapter", CHAPTERS["c4"], "c4.wav"),
-    ("C5", "chapter", CHAPTERS["c5"], "c5.wav"),
-    ("C6", "chapter", CHAPTERS["c6"], "c6.wav"),
+    # Chapter visuals are the NEW deck pages rendered at 150 dpi
+    # (1920x1080). No legacy film frames, no letterbox padding.
+    ("C1", "still", STILLS / "case1.jpg", "c1.wav"),
+    ("C2", "still", STILLS / "case2.jpg", "c2.wav"),
+    ("C3", "still", STILLS / "case3.jpg", "c3.wav"),
+    ("B1", "still", STILLS / "modes.jpg", "b1.wav"),
+    ("C4", "still", STILLS / "case45.jpg", "c4.wav"),
+    ("C5", "still", STILLS / "case45.jpg", "c5.wav"),
+    ("C6", "still", STILLS / "case6diag.jpg", "c6.wav"),
     ("B2", "still", STILLS / "diagram-8021x.jpg", "b2.wav"),
     ("S-OUT", "still", STILLS / "closing.jpg", "s-out.wav"),
 ]
