@@ -27,6 +27,12 @@ RECORD_SH = HERE / "record_window.sh"
 PT_APPIMAGE = pathlib.Path("/opt/pt/packettracer.AppImage")
 DISPLAY = os.environ.get("DISPLAY", ":0")
 XAUTHORITY = os.environ.get("XAUTHORITY", str(pathlib.Path.home() / ".Xauthority"))
+# subprocess helpers (xwininfo/xdotool in this module and in xtest.py)
+# inherit os.environ; agent shells without DISPLAY made every xwininfo
+# call return empty, so device-window detection was blind and
+# open_device kept double-clicking an already-open window.
+os.environ.setdefault("DISPLAY", DISPLAY)
+os.environ.setdefault("XAUTHORITY", XAUTHORITY)
 PT_LOG = pathlib.Path("/tmp/opencode/pt9-driver.log")
 PIDFILE = pathlib.Path("/tmp/pt-record.pid")
 
@@ -109,15 +115,17 @@ def _maximize_pt() -> None:
     """Best-effort maximize/focus; never hard-fail launch (the title
     match is unreliable, and PT normally starts maximized already)."""
     try:
+        # Activate/focus only: PT starts WM-maximized (1920x1008+0+28
+        # above the KDE panel) and all canvas coordinates are calibrated
+        # to that geometry; forcing 1920x1080 would shift them.
         subprocess.run(
             ["xdotool", "search", "--name", "Cisco Packet Tracer",
-             "windowactivate", "--sync", "windowsize", "1920", "1080",
-             "windowmove", "0", "0"],
+             "windowactivate", "--sync"],
             capture_output=True, timeout=10, check=False)
     except Exception:
         pass
     try:
-        xt.focus_window()
+        _safe_focus()
     except Exception:
         pass
     sleep(0.5)
@@ -166,7 +174,7 @@ def launch_pt(clean: bool = True, timeout: float = 45.0) -> None:
             found = False
         if found:
             try:
-                xt.focus_window()
+                _safe_focus()
             except Exception:
                 pass
             ready = True
@@ -306,7 +314,7 @@ def debug_shot(tag: str) -> None:
 # ---------------------------------------------------------------------------
 
 def select_palette_top(name: str) -> dict:
-    xt.focus_window()
+    _safe_focus()
     n = one(name, role="check box", timeout=10)
     xt.click(n["cx"], n["cy"])
     sleep(0.5)
@@ -432,33 +440,55 @@ def device_window_name() -> str:
 
 
 def open_device(cx: float, cy: float, timeout: float = 6.0) -> None:
+    """Double-click a canvas device and VERIFY its window opened.
+
+    Two separate clicks (hold 0.10s, 0.16s apart — the rhythm proven in
+    Tickets 07-09), then poll device_window_xwin() every 0.2s up to
+    `timeout`. If still closed: screenshot to /tmp/opencode/open-fail.png,
+    log, clear stray windows, try next offset. Never re-click blindly:
+    a second double-click on an icon whose window is already open
+    toggles it closed (the stall the user observed).
+    """
     close_palette_dialog()
     close_stray_pdu_windows()
     xid, _, _ = device_window_xwin()
     if xid:
         raise_device_window()
         return
-    for dx, dy in ((0, 0), (-9, 7), (9, 7), (-9, -7)):
+    for attempt, (dx, dy) in enumerate(
+            ((0, 0), (-9, 7), (9, 7), (-9, -7), (0, 12))):
+        xid, _, _ = device_window_xwin()
+        if xid:
+            raise_device_window()
+            return
         close_palette_dialog()
         close_stray_pdu_windows()
-        xt.focus_window()
+        _safe_focus()
         xt.move(cx + dx, cy + dy)
-        sleep(0.15)
+        sleep(0.3)
         xt.click(cx + dx, cy + dy, hold=0.10, settle=0.16)
         xt.click(cx + dx, cy + dy, hold=0.10, settle=0.8)
-        deadline = time.time() + timeout / 3
+        deadline = time.time() + timeout
         while time.time() < deadline:
             xid, _, _ = device_window_xwin()
             if xid:
                 raise_device_window()
                 sleep(0.4)
+                log(f"device window open: {device_window_name()!r} "
+                    f"attempt {attempt} at ({cx},{cy})")
                 return
             time.sleep(0.2)
-        # A PDU-information window may have opened instead (or a blank-canvas
-        # double click may have opened the drawing palette): clear and retry.
+        shot = pathlib.Path("/tmp/opencode/open-fail.png")
+        try:
+            screenshot(shot)
+        except Exception:
+            pass
+        log(f"open_device attempt {attempt} failed at ({cx},{cy}) "
+            f"offset=({dx},{dy}); shot={shot}")
         close_stray_pdu_windows()
         close_palette_dialog()
-    raise RuntimeError(f"device window did not open at ({cx},{cy})")
+    raise RuntimeError(f"device window did not open at ({cx},{cy}) "
+                       f"(see /tmp/opencode/open-fail.png)")
 
 
 def close_device(timeout: float = 6.0) -> None:
@@ -681,7 +711,7 @@ def choose_combo(label: str, timeout: float = 3.0) -> None:
 
 def connect_auto(src: tuple[float, float], src_port: tuple[float, float],
                  dst: tuple[float, float]) -> None:
-    xt.focus_window()
+    _safe_focus()
     select_palette_top("Connections")
     n = one("Automatically Choose Connection Type", role="check box", timeout=8)
     xt.click(n["cx"], n["cy"], settle=0.5)
@@ -729,7 +759,7 @@ def connect_router_lan_to_server(src: tuple[float, float],
     on a fresh router, or 4 rows (GigabitEthernet 1-4) if Internet is already
     occupied; select the GigabitEthernet 1 row by coordinates.
     """
-    xt.focus_window()
+    _safe_focus()
     select_mode("Select")
     select_palette_top("Connections")
     n = one("Copper Straight-Through", role="check box", timeout=8)
@@ -923,7 +953,7 @@ def disable_simulation_stp_filter() -> None:
         items = {x.strip() for x in label.split(",")}
         return [p for p in all_periodic if p in items]
 
-    xt.focus_window()
+    _safe_focus()
     for attempt in range(2):
         before = _sim_filters_label()
         if not before:
@@ -963,7 +993,7 @@ def enable_simulation_mode() -> None:
     """Switch PT to Simulation mode (opens the Simulation Panel)."""
     if simulation_active():
         return
-    xt.focus_window()
+    _safe_focus()
     click_checkbox("Simulation Mode", settle=1.2)
     deadline = time.time() + 8
     while time.time() < deadline:
@@ -977,7 +1007,7 @@ def enable_simulation_mode() -> None:
 def enable_realtime_mode() -> None:
     if not simulation_active():
         return
-    xt.focus_window()
+    _safe_focus()
     click_checkbox("Realtime Mode", settle=1.2)
     deadline = time.time() + 8
     while time.time() < deadline:
@@ -1932,7 +1962,7 @@ def connect_to_switch_port(src_xy: tuple[float, float],
     for attempt in range(3):
         xt.key("ESC")
         sleep(0.25)
-        xt.focus_window()
+        _safe_focus()
         select_palette_top("Connections")
         sleep(0.3)
         n = one("Copper Straight-Through", role="check box", timeout=8)
