@@ -93,7 +93,7 @@ def main() -> int:
 
     heading(doc, "摘要", 1)
     para(doc, "本報告以 Packet Tracer 9.0.1 自空白畫布完整重建六個案例，"
-              "每案在鏡頭前完成新增裝置、接線、設定、關聯、ping 與存檔，"
+              "每案在鏡頭前完成新增裝置、接線、設定、連接、ping 與存檔，"
               "交付六份乾淨 .pkt 與一支 1080p 成片。四道小題的對應如下："
               "Case 1 Open、Case 2 PSK 正確、Case 3 PSK 錯誤；Case 4 alice、Case 5 bob、"
               "Case 6 企業錯誤密碼；4 驗證與加密的先後關係。")
@@ -101,18 +101,29 @@ def main() -> int:
     heading(doc, "一、Open Wi-Fi（小題 Case 1）與 WPA2-Personal（小題 Case 2、Case 3）", 1)
     bullets(doc, [
         "Case 1：OpenAP＋筆電＋伺服器自空白畫布建置，不設密碼與加密；"
-        "筆電直接關聯、DHCP 取得 192.168.20.100–110、ping 伺服器 4 Reply。",
+        "筆電直接連接、DHCP 取得 192.168.20.100–110、ping 伺服器 4 Reply。",
         "Case 2：HomeRouter 建立 HOME-WIFI-1151（WPA2-PSK/AES），"
-        "筆電以正確密碼關聯、取得 192.168.10.100–110、ping 4 Reply。",
-        "Case 3：同設定改錯密碼後無法關聯、僅得 169.254.x.x、ping 全逾時。",
+        "筆電以正確密碼連接、取得 192.168.10.100–110、ping 4 Reply。",
+        "Case 3：同設定改錯密碼後無法連接、僅得 169.254.x.x、ping 全逾時。",
         "結論（Case 1/Case 2/Case 3）：Open 無驗證無加密；Personal 驗證通過才派生金鑰並加密，密碼錯在驗證階段即失敗。",
     ])
+    para(doc, "補充：OWE（Opportunistic Wireless Encryption，機會性無線加密，又稱 Enhanced Open）。"
+              "IETF RFC 8110 於 2017 年 3 月發布規範，Wi-Fi Alliance 於 2018 年 6 月推出 "
+              "Wi-Fi CERTIFIED Enhanced Open 認證，與 WPA3 同年推出但不依賴 WPA3。它在 802.11 "
+              "連接建立時額外做 ECDH（橢圓曲線 Diffie-Hellman）金鑰交換，再走 4-way handshake "
+              "派生每台裝置獨有的配對金鑰加密流量：使用者完全不需要輸入密碼，體驗與傳統 Open "
+              "一樣，但流量不再明文——可防範被動竊聽與低階封包注入（例如偽造 deauth "
+              "下線攻擊）。傳統 Open（見 Case 1）完全沒有驗證也沒有加密，流量明文可被直接"
+              "攔截；OWE 則是「有加密、無驗證」：因為金鑰交換沒有身分認證，攻擊者仍可用"
+              "假冒的 AP（evil twin）做中間人，AB 雙方在不知情下與冒充者建立金鑰，因此 "
+              "OWE 不能取代 WPA2/WPA3 的驗證，端對端仍應使用 HTTPS/TLS。本報告 Case 1 實測的是"
+              "PT 9.0.1 的傳統 Open，未實作 OWE。")
 
     heading(doc, "二、WPA2-Enterprise（小題 Case 4、Case 5、Case 6）", 1)
     bullets(doc, [
         "堆疊：WLC 2504＋LAP 3702i＋Catalyst 3560＋Server-PT（RADIUS AAA）＋筆電；"
         "Switch Fa0/1、Fa0/3 為 trunk（native VLAN100、allowed 30,100），Fa0/5 access VLAN20。",
-        "Case 4：alice 經 802.1X 關聯 ENT-WIFI-1151（WPA2-Enterprise），取得 192.168.30.10，ping 4 Reply。",
+        "Case 4：alice 經 802.1X 連接 ENT-WIFI-1151（WPA2-Enterprise），取得 192.168.30.10，ping 4 Reply。",
         "Case 5：bob 獨立帳密同樣成功；伺服器同時存在 alice 與 bob，可單獨撤銷。",
         "Case 6：錯誤密碼經 RADIUS 拒絕，No association、無有效 IP、ping 全逾時。",
         "結論（Case 4/Case 5/Case 6）：每人獨立帳號、RADIUS 集中 AAA；Accept 才放行並派生金鑰，Reject 直接拒絕。",
@@ -138,7 +149,7 @@ def main() -> int:
 
     heading(doc, "五、六案驗證矩陣", 1)
     table(doc, ["小題", "案例", "成片時間戳", "結果", "乾淨檔案"], [
-        ["Case 1", "Open 成功", "01:04", "✓ 關聯、ping Successful", "case1-open.pkt"],
+        ["Case 1", "Open 成功", "01:04", "✓ 連接、ping Successful", "case1-open.pkt"],
         ["Case 2", "PSK 正確", "01:29", "✓ DHCP、ping 4 Reply", "case2-psk-correct.pkt"],
         ["Case 3", "PSK 錯誤", "01:55", "✗ No association", "case3-psk-wrong.pkt"],
         ["Case 4", "Alice", "02:35", "✓ 192.168.30.10、ping 4 Reply", "case4-enterprise-alice.pkt"],
