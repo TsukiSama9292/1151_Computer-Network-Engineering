@@ -32,3 +32,10 @@ components are NOT covered by that license:
    - Narration synthesis uses a local clone of CosyVoice (selected via
      COSYVOICE_DIR). Its code, models, and license remain those of the
      upstream project; nothing of it is copied into this repository.
+
+5. AT-SPI/XTest GUI helper modules (external prerequisite, not vendored)
+   - atspi_probe.py / xtest.py from the local atspi-xtest-gui-automation
+     skill (~/.agents/skills/.../scripts) are imported by the case driver
+     at runtime. Their ownership could not be confirmed as
+     maintainer-authored, so per the restructure spec's safe default they
+     stay external and are documented here rather than vendored.

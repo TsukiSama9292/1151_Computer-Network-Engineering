@@ -16,16 +16,15 @@ import subprocess
 import sys
 import time
 
+from wifi_security.paths import RECORD_SH, TMP_DIR
+
 SKILL_SCRIPTS = pathlib.Path.home() / ".agents/skills/atspi-xtest-gui-automation/scripts"
 if str(SKILL_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SKILL_SCRIPTS))
 import atspi_probe as ap  # noqa: E402
 import xtest as xt  # noqa: E402
 
-HERE = pathlib.Path(__file__).resolve().parent
-TMP_DIR = HERE.parent.parent / ".tmp"
 TMP_DIR.mkdir(parents=True, exist_ok=True)
-RECORD_SH = HERE / "record_window.sh"
 PT_APPIMAGE = pathlib.Path("/opt/pt/packettracer.AppImage")
 DISPLAY = os.environ.get("DISPLAY", ":0")
 XAUTHORITY = os.environ.get("XAUTHORITY", str(pathlib.Path.home() / ".Xauthority"))

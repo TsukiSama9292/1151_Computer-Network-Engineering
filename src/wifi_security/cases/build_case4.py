@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Clean-rebuild Case 5 (Bob Enterprise, WPA2-Enterprise/802.1X) from a
-blank Packet Tracer canvas. Same stack as Case 4; laptop joins as bob.
+"""Clean-rebuild Case 4 (Alice Enterprise, WPA2-Enterprise/802.1X) from a
+blank Packet Tracer canvas.
 
 All device creation, cabling, WLC/switch/server/LAP/laptop configuration,
 association evidence and Save As are performed through real X11 input
@@ -14,9 +14,7 @@ best-effort through its Web GUI and the saved .pkt is verified by
 verify_clean_case.py (which reports honestly if PT drops the scope).
 
 Usage:
-    build_case5.py --pkt OUT.pkt [--record OUT.mp4]
-    # Afterwards run repair_enterprise_pkt.py (disclosed offline repair
-    # for the WLC pool / LAP primary fields PT's GUI cannot persist).
+    build_case4.py --pkt OUT.pkt [--record OUT.mp4]
 """
 from __future__ import annotations
 
@@ -25,10 +23,7 @@ import pathlib
 import sys
 import time
 
-HERE = pathlib.Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
-import ptdriver as d  # noqa: E402
+from wifi_security.cases import ptdriver as d
 
 SSID = "ENT-WIFI-1151"
 SECRET = "radius1151"
@@ -173,16 +168,16 @@ def _build_steps(pkt: pathlib.Path) -> None:
     d.close_device()
     d.sleep(0.5)
 
-    # 8. Laptop: WPC300N + WPA2-Enterprise profile for bob.
+    # 8. Laptop: WPC300N + WPA2-Enterprise profile for alice.
     d.open_device(*LAPTOP_POS)
     d.laptop_swap_wireless("EntLaptopA")
     d.sleep(0.5)
     d.configure_laptop_wireless("EntLaptopA", SSID, security="eap",
-                                eap_user="bob",
-                                eap_password="bobpass1151")
+                                eap_user="alice",
+                                eap_password="alicepass1151")
     d.record_canvas_hold(1.5)
     d.close_device()
-    d.log("waiting for bob association + VLAN30 DHCP lease...")
+    d.log("waiting for alice association + VLAN30 DHCP lease...")
     d.sleep(60.0)
 
     # 9. Evidence: renew lease, Link Info/More Info, ipconfig, ping.
@@ -195,11 +190,11 @@ def _build_steps(pkt: pathlib.Path) -> None:
     d.sleep(0.5)
     d.open_pc_wireless()
     d.sleep(2.0)
-    d.debug_shot("case5-link-info")
+    d.debug_shot("case4-link-info")
     d.record_canvas_hold(3.0)
     d.pc_wireless_more_info()
     d.sleep(1.0)
-    d.debug_shot("case5-more-info")
+    d.debug_shot("case4-more-info")
     d.record_canvas_hold(3.5)
     d.close_pc_wireless()
     d.sleep(0.5)
@@ -207,13 +202,13 @@ def _build_steps(pkt: pathlib.Path) -> None:
     d.xt.type_text("ipconfig")
     d.xt.key("ENTER")
     d.sleep(2.0)
-    d.debug_shot("case5-ipconfig")
+    d.debug_shot("case4-ipconfig")
     d.record_canvas_hold(3.0)
     d.xt.type_text("ping 172.31.1.254")
     d.xt.key("ENTER")
     d.sleep(10.0)
     d.raise_device_window()
-    d.debug_shot("case5-ping")
+    d.debug_shot("case4-ping")
     d.record_canvas_hold(3.5)
     d.close_desktop_app()
     d.close_device()
@@ -262,7 +257,7 @@ def main(argv=None) -> int:
                     help="do not relaunch fresh (for debugging only)")
     args = ap.parse_args(argv)
     build(args.pkt, args.record, fresh_launch=not args.reuse_launch)
-    print(f"CASE5_BUILD_OK pkt={args.pkt} record={args.record}")
+    print(f"CASE4_BUILD_OK pkt={args.pkt} record={args.record}")
     return 0
 
 

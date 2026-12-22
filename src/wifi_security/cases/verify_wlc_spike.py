@@ -29,19 +29,13 @@ script prints them as MANUAL lines; exit code covers file checks only.
 
 Usage: verify_wlc_spike.py [pkt_path]   Exit 0 = PASS, 1 = FAIL.
 """
-import os
 import pathlib
 import re
 import subprocess
 import sys
 import tempfile
 
-try:
-    from wifi_security.paths import PT9_PY as PT9
-except ImportError:  # 未安裝套件時（系統 python 直接跑舊位置腳本）fallback，03 票遷移後移除
-    PT9 = pathlib.Path(os.environ.get(
-        "PT9_PY", str(pathlib.Path(__file__).resolve().parents[3]
-                      / "third_party" / "packet-tracer-pkt-format" / "pt9.py")))
+from wifi_security.paths import PT9_PY as PT9
 DEFAULT_PKT = pathlib.Path.home() / "pt/saves/spike-wlc822-topo.pkt"
 
 SSID = "ENT-WIFI-1151"

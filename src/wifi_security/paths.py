@@ -8,6 +8,7 @@
 - ``ASR_MODEL_DIR``：語音辨識模型目錄
 - ``COSYVOICE_DIR``：CosyVoice clone 目錄
 """
+import importlib.resources
 import os
 import pathlib
 
@@ -44,3 +45,6 @@ ASR_MODEL_DIR = _env_path(
     _HOME / "tts-work" / "asr"
     / "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09")
 COSYVOICE_DIR = _env_path("COSYVOICE_DIR", _HOME / "tts-work" / "CosyVoice")
+
+RECORD_SH = (importlib.resources.files("wifi_security.cases")
+             / "record_window.sh")

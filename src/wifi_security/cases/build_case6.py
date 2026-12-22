@@ -30,10 +30,7 @@ import pathlib
 import sys
 import time
 
-HERE = pathlib.Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
-import ptdriver as d  # noqa: E402
+from wifi_security.cases import ptdriver as d
 
 SSID = "ENT-WIFI-1151"
 SECRET = "radius1151"

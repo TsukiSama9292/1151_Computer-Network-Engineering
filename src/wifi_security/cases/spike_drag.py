@@ -19,28 +19,18 @@ the spike session. Saved-file decode is the stronger, primary seam.
 Requires the pt9 decoder: PT9_PY env var or the default clone path.
 Exit 0 = PASS, 1 = FAIL.
 """
-import importlib.util
-import os
 import pathlib
 import re
 import subprocess
 import sys
 import time
 
-HERE = pathlib.Path(__file__).resolve().parent
-mod_spec = importlib.util.spec_from_file_location("xt", HERE / "xt.py")
-xt = importlib.util.module_from_spec(mod_spec)
-mod_spec.loader.exec_module(xt)
-
-try:
-    from wifi_security.paths import PT9_PY as PT9
-except ImportError:  # 未安裝套件時（系統 python 直接跑舊位置腳本）fallback，03 票遷移後移除
-    PT9 = pathlib.Path(os.environ.get(
-        "PT9_PY", str(pathlib.Path(__file__).resolve().parents[3]
-                      / "third_party" / "packet-tracer-pkt-format" / "pt9.py")))
+from wifi_security.cases import xt
+from wifi_security.paths import ARTIFACTS, RECORD_SH, TMP_DIR
+from wifi_security.paths import PT9_PY as PT9
 SAVES = pathlib.Path.home() / "pt/saves"
 OUT_NAME = "spike-drag-test.pkt"
-OUT_XML = pathlib.Path(__file__).resolve().parents[2] / ".tmp" / "spike-drag-test.xml"
+OUT_XML = TMP_DIR / "spike-drag-test.xml"
 
 # Measured palette/canvas coordinates (1920x1080 maximized, spike session).
 WIRELESS_SUBCAT = (140, 1015)
@@ -60,7 +50,7 @@ def fresh_blank_pt():
     time.sleep(2)
     subprocess.run(["pkill", "-9", "-x", "PacketTracer"], check=False)
     time.sleep(1)
-    log = open(pathlib.Path(__file__).resolve().parents[2] / ".tmp" / "pt-spike-drag-harness.log", "wb")
+    log = open(TMP_DIR / "pt-spike-drag-harness.log", "wb")
     proc = subprocess.Popen(["packettracer"], stdout=log, stderr=log)
     deadline = time.time() + 90
     while time.time() < deadline:
@@ -77,11 +67,11 @@ def main():
     time.sleep(5)  # let the palette finish rendering
     xt.move(960, 600); xt.click(); time.sleep(1)  # focus canvas
     # On-camera evidence: record the PT window for the whole build.
-    rec_path = HERE.parent / "spike-01/spike-drag.mp4"
+    rec_path = ARTIFACTS / "cases/spike-01/spike-drag.mp4"
     rec_path.parent.mkdir(parents=True, exist_ok=True)
     # DEVNULL (not PIPE): the background ffmpeg inherits stdout/stderr;
     # capturing them would block run() until recording stops (deadlock).
-    subprocess.run(["bash", str(HERE / "record_window.sh"), "start",
+    subprocess.run(["bash", str(RECORD_SH), "start",
                     str(rec_path)], check=False,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)  # blank canvas visible at the head of the recording
@@ -95,13 +85,13 @@ def main():
     xt.connect_auto(*AP_ICON_C, *AP_PORT_POPUP, *LAP_ICON_C)
     # Save on camera (GUI dialog) into the default saves folder.
     xt.save_as(OUT_NAME)
-    subprocess.run(["bash", str(HERE / "record_window.sh"), "stop"],
+    subprocess.run(["bash", str(RECORD_SH), "stop"],
                    check=False, stdout=subprocess.DEVNULL,
                    stderr=subprocess.DEVNULL)
     saved = SAVES / OUT_NAME
     if saved.exists():  # provenance: scripted copy into the spike evidence dir
         import shutil
-        shutil.copy2(saved, HERE.parent / "spike-01/spike-drag-test.pkt")
+        shutil.copy2(saved, ARTIFACTS / "cases/spike-01/spike-drag-test.pkt")
     if not saved.exists():
         print(f"FAIL: saved file missing: {saved}")
         return 1

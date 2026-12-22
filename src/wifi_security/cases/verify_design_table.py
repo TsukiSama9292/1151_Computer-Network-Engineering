@@ -11,8 +11,9 @@ import pathlib
 import re
 import sys
 
-DEFAULT = pathlib.Path(__file__).resolve().parents[3] / \
-    ".scratch/clean-rebuild/design-table.md"
+from wifi_security.paths import ROOT
+
+DEFAULT = ROOT / ".scratch/clean-rebuild/design-table.md"
 
 REQUIRED = {
     "case1": ["OPEN-WIFI-1151", "192.168.20.", "DHCP", "OpenServer", "Reply"],
