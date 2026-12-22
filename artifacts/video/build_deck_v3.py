@@ -33,7 +33,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TEMPLATE = pathlib.Path(
     "/home/user/Desktop/Smart-Pharma-Factory_指針儀表PoC_三階段簡報_2026-12-17.pptx")
-OUT = ROOT / "artifacts" / "wifi-security-1151.pptx"
+OUT = ROOT / "artifacts" / "wifi-security.pptx"
 
 TEAL = RGBColor(0x1F, 0x7A, 0x6D)
 INK = RGBColor(0x1C, 0x24, 0x2E)

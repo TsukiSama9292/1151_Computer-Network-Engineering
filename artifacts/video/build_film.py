@@ -28,8 +28,8 @@ ANIM = ROOT / "animations" / "output"
 STILLS = HERE / "stills"
 NARR = HERE / "narration"
 SCRIPT = HERE / "script2.txt"
-OUT_FILM = ROOT / "artifacts" / "wifi-security-1151-cleanrebuilt.mp4"
-OUT_SRT = ROOT / "artifacts" / "wifi-security-1151-cleanrebuilt.srt"
+OUT_FILM = ROOT / "artifacts" / "wifi-security.mp4"
+OUT_SRT = ROOT / "artifacts" / "wifi-security.srt"
 GAP = 0.6  # silence/freeze between segments (baseline precedent)
 
 CHAPTERS = {

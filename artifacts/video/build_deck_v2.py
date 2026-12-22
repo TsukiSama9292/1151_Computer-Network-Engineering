@@ -36,7 +36,7 @@ from pptx.util import Inches, Pt, Emu
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OUT = ROOT / "artifacts" / "wifi-security-1151.pptx"
+OUT = ROOT / "artifacts" / "wifi-security.pptx"
 FRAMES = {
     "c1": pathlib.Path("/tmp/opencode/deck-c1.jpg"),
     "c2": pathlib.Path("/tmp/opencode/deck-c2.jpg"),

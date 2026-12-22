@@ -34,7 +34,7 @@ except Exception:  # DP alignment tolerates s/t mismatch via substitutions
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-SRT = ROOT / "artifacts" / "wifi-security-1151-cleanrebuilt.srt"
+SRT = ROOT / "artifacts" / "wifi-security.srt"
 TIMESTAMPS = HERE / "timestamps.json"
 NARR = HERE / "narration"
 MDIR = pathlib.Path(

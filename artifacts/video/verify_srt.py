@@ -2,7 +2,7 @@ import sys, json, pathlib, re, statistics
 sys.path.insert(0,"artifacts/video")
 import align_srt as A
 tl=json.loads(pathlib.Path("artifacts/video/timestamps.json").read_text())
-txt=pathlib.Path("artifacts/wifi-security-1151-cleanrebuilt.srt").read_text(encoding="utf-8-sig")
+txt=pathlib.Path("artifacts/wifi-security.srt").read_text(encoding="utf-8-sig")
 cues=[]
 for b in txt.strip().split("\n\n"):
     lines=b.splitlines()

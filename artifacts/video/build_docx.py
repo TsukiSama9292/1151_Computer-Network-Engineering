@@ -17,7 +17,7 @@ from docx.shared import Pt, RGBColor
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OUT = ROOT / "artifacts" / "wifi-security-1151-report.docx"
+OUT = ROOT / "artifacts" / "wifi-security.docx"
 
 
 def set_font(run, size=11, bold=False, color=None):
