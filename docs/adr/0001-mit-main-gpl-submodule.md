@@ -20,7 +20,7 @@ Accepted — 2026-12-22（grill-with-docs 共識）
 1. **主專案 MIT**：根目錄新增 MIT `LICENSE`（Copyright © 2026 TsukiSama9292），
    涵蓋所有 tracked 的自有內容（程式碼、文件、追蹤中的資料檔）。
    自有 `.py`/`.sh` 逐檔補 `SPDX-License-Identifier: MIT` 標頭。
-2. **pt9 改為 git 子模組**：刪除 vendor 副本，在 `third-party/` 目錄以子模組引用
+2. **pt9 改為 git 子模組**：刪除 vendor 副本，在 `third_party/` 目錄以子模組引用
    上游倉庫，釘選固定 commit（不浮動 main）。GPL 全文與標頭留在子模組內不動。
 3. **呼叫方式不變**：驗證/修復腳本以 subprocess 呼叫 `python3 pt9.py decode|encode`，
    從不 `import pt9`——GPL 程式作為獨立程式被執行，主專案程式碼與其是聚合關係。

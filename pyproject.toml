@@ -1,0 +1,31 @@
+[project]
+name = "wifi-security-1151"
+version = "1.0.0"
+description = "1151 電腦網路工程期末報告工具鏈：六案例章節建置、驗證與影片/簡報/文件建置"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = []
+
+[dependency-groups]
+deck = [
+    "python-pptx",
+    "python-docx",
+    "Pillow",
+]
+asr = [
+    "sherpa-onnx",
+    "soundfile",
+    "numpy",
+    # opencc 為選用：align_srt 有 fallback，未納入群組（註冊表無此套件）
+]
+tts = [
+    "torch==2.3.1",
+    "torchaudio==2.3.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wifi_security"]
