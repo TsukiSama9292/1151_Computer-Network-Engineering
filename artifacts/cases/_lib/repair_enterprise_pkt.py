@@ -27,8 +27,12 @@ import subprocess
 import sys
 import tempfile
 
-PT9 = pathlib.Path(os.environ.get(
-    "PT9_PY", str(pathlib.Path(__file__).resolve().parents[2] / "tools" / "packet-tracer-pkt-format" / "pt9.py")))
+try:
+    from wifi_security.paths import PT9_PY as PT9
+except ImportError:  # 未安裝套件時（系統 python 直接跑舊位置腳本）fallback，03 票遷移後移除
+    PT9 = pathlib.Path(os.environ.get(
+        "PT9_PY", str(pathlib.Path(__file__).resolve().parents[3]
+                      / "third_party" / "packet-tracer-pkt-format" / "pt9.py")))
 
 POOL = (
     "<ASSOCIATED_PORTS><ASSOCIATED_PORT><NAME>Vlan1</NAME><DHCP_SERVER>"

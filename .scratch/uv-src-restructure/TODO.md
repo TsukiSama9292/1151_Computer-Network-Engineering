@@ -5,8 +5,8 @@ Spec: `spec.md`（ready-for-agent）。ADR: `docs/adr/0001-mit-main-gpl-submodul
 
 - [x] 01 Expand — uv 專案骨架與中央路徑接縫（Blocked by: 無）
 - [x] R01 Code Review（01）
-- [ ] 02 授權落地與 pt9 子模組（Blocked by: 01）
-- [ ] R02 Code Review（02）
+- [x] 02 授權落地與 pt9 子模組（Blocked by: 01）
+- [x] R02 Code Review（02）
 - [ ] 03 遷移批次 A — 案例自動化程式碼入套件（Blocked by: 01, 02）
 - [ ] R03 Code Review（03）
 - [ ] 04 遷移批次 B — 影片建置程式碼入套件（Blocked by: 01）

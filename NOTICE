@@ -1,0 +1,34 @@
+1151 Computer Network Engineering — Wi-Fi Security Report Toolchain
+Third-party notices and licensing boundary
+=====================================================================
+
+This repository is licensed under the MIT License (see LICENSE) for all
+maintainer-authored code and documents. The following third-party
+components are NOT covered by that license:
+
+1. packet-tracer-pkt-format (pt9.py decoder)
+   - License: GNU GPL v3 or later (GPL-3.0-or-later)
+   - Copyright: (C) 2026 aacanadaa
+   - Referenced as a git submodule under third_party/ (pinned commit);
+     full license text and SPDX header are in the submodule, unmodified.
+   - This project invokes it as a separate subprocess (decode/encode)
+     and never imports it.
+
+2. AI_Animation (animation skills credit)
+   - Copyright: (c) 2026 Unclecheng
+   - Source: https://github.com/Unclecheng-li/AI_Animation
+   - The flowchart / network-protocol-viz skills were used for animation
+     clips in an earlier iteration of this project; those clips are no
+     longer part of the deliverables. Credited here in place of the
+     removed standalone license file.
+
+3. Smart-Pharma slide template (external prerequisite, not vendored)
+   - The deck builders reuse the masters/layouts/theme of an external
+     presentation template supplied by the maintainer. It is referenced
+     by path (SMART_PHARMA_TEMPLATE) and is not distributed with this
+     repository.
+
+4. CosyVoice (external prerequisite, not vendored)
+   - Narration synthesis uses a local clone of CosyVoice (selected via
+     COSYVOICE_DIR). Its code, models, and license remain those of the
+     upstream project; nothing of it is copied into this repository.

@@ -32,10 +32,8 @@ def _env_path(name: str, default: pathlib.Path) -> pathlib.Path:
     return pathlib.Path(os.environ.get(name, str(default)))
 
 
-_SUBMODULE_PT9 = THIRD_PARTY / "packet-tracer-pkt-format" / "pt9.py"
-_VENDORED_PT9 = ARTIFACTS / "tools" / "packet-tracer-pkt-format" / "pt9.py"
 PT9_PY = _env_path(
-    "PT9_PY", _SUBMODULE_PT9 if _SUBMODULE_PT9.is_file() else _VENDORED_PT9)
+    "PT9_PY", THIRD_PARTY / "packet-tracer-pkt-format" / "pt9.py")
 
 _HOME = pathlib.Path.home()
 SMART_PHARMA_TEMPLATE = _env_path(
