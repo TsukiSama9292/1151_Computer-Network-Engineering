@@ -27,6 +27,8 @@ except RuntimeError:
 ARTIFACTS = ROOT / "artifacts"
 TMP_DIR = ARTIFACTS / ".tmp"
 THIRD_PARTY = ROOT / "third_party"
+VIDEO_DIR = ARTIFACTS / "video"
+CASES_DIR = ARTIFACTS / "cases"
 
 
 def _env_path(name: str, default: pathlib.Path) -> pathlib.Path:
@@ -48,3 +50,9 @@ COSYVOICE_DIR = _env_path("COSYVOICE_DIR", _HOME / "tts-work" / "CosyVoice")
 
 RECORD_SH = (importlib.resources.files("wifi_security.cases")
              / "record_window.sh")
+
+VOICE_PROMPT_WAV = _env_path(
+    "VOICE_PROMPT_WAV", _HOME / "tts-work" / "voiceclone2" / "prompt-part3-original.wav")
+SHAPE_ONE = _env_path("SHAPE_ONE", _HOME / "tts-work" / "shape_one.py")
+COSY_VENV_PYTHON = _env_path(
+    "COSY_VENV_PYTHON", _HOME / "tts-work" / "cosy-venv" / "bin" / "python")

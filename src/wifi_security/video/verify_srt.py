@@ -1,8 +1,8 @@
 import sys, json, pathlib, re, statistics
-sys.path.insert(0,"artifacts/video")
-import align_srt as A
-tl=json.loads(pathlib.Path("artifacts/video/timestamps.json").read_text())
-txt=pathlib.Path("artifacts/wifi-security.srt").read_text(encoding="utf-8-sig")
+from wifi_security.paths import ARTIFACTS, VIDEO_DIR
+from wifi_security.video import align_srt as A
+tl=json.loads((VIDEO_DIR / "timestamps.json").read_text())
+txt=(ARTIFACTS / "wifi-security.srt").read_text(encoding="utf-8-sig")
 cues=[]
 for b in txt.strip().split("\n\n"):
     lines=b.splitlines()
@@ -34,7 +34,7 @@ alldiffs=[]
 for name,wav in A.SEG_WAV.items():
     sc=[c for c in cues if seg_of(c[0])==name]
     if not sc: continue
-    asr,at=A.asr_chars(pathlib.Path("artifacts/video/narration")/wav)
+    asr,at=A.asr_chars(VIDEO_DIR / "narration" / wav)
     cursor=0; segdiffs=[]
     for st,en,tx in sc:
         pat=A.norm_chars(tx)

@@ -21,15 +21,14 @@ import re
 import resource
 import subprocess
 
-HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-CASES = ROOT / "artifacts" / "cases"
-ANIM = ROOT / "animations" / "output"
-STILLS = HERE / "stills"
-NARR = HERE / "narration"
-SCRIPT = HERE / "script2.txt"
-OUT_FILM = ROOT / "artifacts" / "wifi-security.mp4"
-OUT_SRT = ROOT / "artifacts" / "wifi-security.srt"
+from wifi_security.paths import ARTIFACTS, CASES_DIR, TMP_DIR, VIDEO_DIR
+
+CASES = CASES_DIR
+STILLS = VIDEO_DIR / "stills"
+NARR = VIDEO_DIR / "narration"
+SCRIPT = VIDEO_DIR / "script2.txt"
+OUT_FILM = ARTIFACTS / "wifi-security.mp4"
+OUT_SRT = ARTIFACTS / "wifi-security.srt"
 GAP = 0.6  # silence/freeze between segments (baseline precedent)
 
 CHAPTERS = {
@@ -324,7 +323,7 @@ def parse_display_script() -> dict[str, str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--work-dir", type=pathlib.Path,
-                    default=ROOT / "artifacts" / ".tmp" / "film-work")
+                    default=TMP_DIR / "film-work")
     args = ap.parse_args()
     work = args.work_dir
     work.mkdir(parents=True, exist_ok=True)
@@ -367,7 +366,7 @@ def main() -> int:
     # as the film; the generated SRT sits alongside it.
     import shutil
     shutil.copyfile(nosub, OUT_FILM)
-    (HERE / "timestamps.json").write_text(
+    (VIDEO_DIR / "timestamps.json").write_text(
         json.dumps({k: {"start": round(v[0], 2), "end": round(v[1], 2)}
                     for k, v in timeline.items()}, ensure_ascii=False,
                    indent=1), encoding="utf-8")

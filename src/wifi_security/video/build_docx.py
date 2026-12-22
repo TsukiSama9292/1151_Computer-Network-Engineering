@@ -15,9 +15,9 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor
 
-HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-OUT = ROOT / "artifacts" / "wifi-security.docx"
+from wifi_security.paths import ARTIFACTS
+
+OUT = ARTIFACTS / "wifi-security.docx"
 
 
 def set_font(run, size=11, bold=False, color=None):

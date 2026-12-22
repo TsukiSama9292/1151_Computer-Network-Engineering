@@ -16,8 +16,9 @@ import pathlib
 
 from PIL import Image, ImageDraw, ImageFont
 
-HERE = pathlib.Path(__file__).resolve().parent
-OUT_DIR = HERE / "diagrams"
+from wifi_security.paths import VIDEO_DIR
+
+OUT_DIR = VIDEO_DIR / "diagrams"
 W, H = 1920, 1080
 BG = (232, 230, 225)
 CARD = (255, 255, 255)

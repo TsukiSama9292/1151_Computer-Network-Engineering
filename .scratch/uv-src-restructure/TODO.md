@@ -9,8 +9,8 @@ Spec: `spec.md`（ready-for-agent）。ADR: `docs/adr/0001-mit-main-gpl-submodul
 - [x] R02 Code Review（02）
 - [x] 03 遷移批次 A — 案例自動化程式碼入套件（Blocked by: 01, 02）
 - [x] R03 Code Review（03）
-- [ ] 04 遷移批次 B — 影片建置程式碼入套件（Blocked by: 01）
-- [ ] R04 Code Review（04）
+- [x] 04 遷移批次 B — 影片建置程式碼入套件（Blocked by: 01）
+- [x] R04 Code Review（04）
 - [ ] 05 Contract — 刪除舊位置與死腳本（Blocked by: 03, 04）
 - [ ] R05 Code Review（05）
 - [ ] 06 文件與授權標頭補完（Blocked by: 03, 04）

@@ -17,9 +17,9 @@ import pathlib
 from pptx import Presentation
 from pptx.util import Inches
 
-HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-PPTX = ROOT / "artifacts" / "wifi-security.pptx"
+from wifi_security.paths import ARTIFACTS
+
+PPTX = ARTIFACTS / "wifi-security.pptx"
 TOPO = pathlib.Path("/tmp/opencode/slide-topology.png")
 ENT_IMG = pathlib.Path("/tmp/opencode/slide-ent-linkinfo.png")
 WLC_IMG = pathlib.Path("/tmp/opencode/slide-wlc-iface.png")

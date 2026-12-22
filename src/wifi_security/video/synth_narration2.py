@@ -17,8 +17,10 @@ import pathlib
 import subprocess
 import sys
 
-sys.path.append("/home/user/tts-work/CosyVoice/third_party/Matcha-TTS")
-sys.path.insert(0, "/home/user/tts-work/CosyVoice")
+from wifi_security.paths import COSY_VENV_PYTHON, COSYVOICE_DIR, SHAPE_ONE, VIDEO_DIR, VOICE_PROMPT_WAV
+
+sys.path.append(str(COSYVOICE_DIR / "third_party" / "Matcha-TTS"))
+sys.path.insert(0, str(COSYVOICE_DIR))
 
 import gc  # noqa: E402
 
@@ -26,18 +28,16 @@ import torch  # noqa: E402
 import torchaudio  # noqa: E402
 from cosyvoice.cli.cosyvoice import AutoModel  # noqa: E402
 
-HERE = pathlib.Path(__file__).resolve().parent
-TTS_SCRIPT = HERE / "script2-tts.txt"
-PROMPT_WAV = pathlib.Path.home() / "tts-work/voiceclone2/prompt-part3-original.wav"
+TTS_SCRIPT = VIDEO_DIR / "script2-tts.txt"
+PROMPT_WAV = VOICE_PROMPT_WAV
 # Transcript of the reference recording (part 3), pronunciation-aligned.
 # CosyVoice3 zero-shot requires "<instruction><|endofprompt|><transcript>".
 PROMPT_TEXT = ("You are a helpful assistant.<|endofprompt|>"
                "這就是家庭 WiFi 與企業 WiFi 的根本差異，"
                "企業要用獨立帳號，密碼足夠長才能建立金要。")
-SHAPE_ONE = pathlib.Path.home() / "tts-work/shape_one.py"
-VENV_PY = pathlib.Path.home() / "tts-work/cosy-venv/bin/python"
-RAW_DIR = HERE / "narration-raw"
-OUT_DIR = HERE / "narration"
+VENV_PY = COSY_VENV_PYTHON
+RAW_DIR = VIDEO_DIR / "narration-raw"
+OUT_DIR = VIDEO_DIR / "narration"
 
 
 def parse_segments(path: pathlib.Path) -> list[tuple[str, str]]:
@@ -78,8 +78,8 @@ def main() -> int:
     segments = parse_segments(TTS_SCRIPT)
     print(f"segments: {[name for name, _ in segments]}", flush=True)
     model = AutoModel(
-        model_dir="/home/user/tts-work/CosyVoice/pretrained_models/"
-                  "Fun-CosyVoice3-0.5B", fp16=False)
+        model_dir=str(COSYVOICE_DIR / "pretrained_models"
+                      / "Fun-CosyVoice3-0.5B"), fp16=False)
     import sys as _sys
     only = {x for a in _sys.argv[1:] if a.startswith("--only=")
             for x in a.split("=", 1)[1].split(",") if x}

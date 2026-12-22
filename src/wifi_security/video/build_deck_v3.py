@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the new 11-slide Wi-Fi deck from the Smart Pharma reference template.
 
-Template: /home/user/Desktop/Smart-Pharma-Factory_指針儀表PoC_三階段簡報_2026-12-17.pptx
+Template: selected via SMART_PHARMA_TEMPLATE env var (see wifi_security.paths)
 Its masters/layouts/theme are kept; every slide's shapes are rebuilt
 in the same coordinates so the design language matches the reference:
 dark COVER + DARK closing, warm-grey CONTENT background, white cards,
@@ -29,11 +29,9 @@ from pptx.enum.text import PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
-HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-TEMPLATE = pathlib.Path(
-    "/home/user/Desktop/Smart-Pharma-Factory_指針儀表PoC_三階段簡報_2026-12-17.pptx")
-OUT = ROOT / "artifacts" / "wifi-security.pptx"
+from wifi_security.paths import ARTIFACTS, SMART_PHARMA_TEMPLATE, VIDEO_DIR
+
+OUT = ARTIFACTS / "wifi-security.pptx"
 
 TEAL = RGBColor(0x1F, 0x7A, 0x6D)
 INK = RGBColor(0x1C, 0x24, 0x2E)
@@ -45,16 +43,16 @@ DARKTXT = RGBColor(0xFF, 0xFF, 0xFF)
 DARKMUT = RGBColor(0xC9, 0xD2, 0xE8)
 
 FRAMES = {
-    "c1": HERE / "stills" / "c1.jpg",
-    "c2": HERE / "stills" / "c2.jpg",
-    "c3": HERE / "stills" / "c3.jpg",
-    "c4": HERE / "stills" / "c4.jpg",
-    "c5": HERE / "stills" / "c5.jpg",
-    "c6": HERE / "stills" / "c6.jpg",
-    "b1": HERE / "diagrams" / "diagram-modes.png",
-    "b2": HERE / "diagrams" / "diagram-8021x.png",
-    "ent": HERE / "stills" / "ent.jpg",
-    "wlc": HERE / "stills" / "wlc.jpg",
+    "c1": VIDEO_DIR / "stills" / "c1.jpg",
+    "c2": VIDEO_DIR / "stills" / "c2.jpg",
+    "c3": VIDEO_DIR / "stills" / "c3.jpg",
+    "c4": VIDEO_DIR / "stills" / "c4.jpg",
+    "c5": VIDEO_DIR / "stills" / "c5.jpg",
+    "c6": VIDEO_DIR / "stills" / "c6.jpg",
+    "b1": VIDEO_DIR / "diagrams" / "diagram-modes.png",
+    "b2": VIDEO_DIR / "diagrams" / "diagram-8021x.png",
+    "ent": VIDEO_DIR / "stills" / "ent.jpg",
+    "wlc": VIDEO_DIR / "stills" / "wlc.jpg",
 }
 # Teacher's original questions (verbatim, authoritative).
 Q1 = "Open Wi-Fi 與 WPA2-Personal 有什麼不同？"
@@ -167,7 +165,7 @@ def new_slide(prs, layout_name: str):
 
 
 def main() -> int:
-    prs = Presentation(str(TEMPLATE))
+    prs = Presentation(str(SMART_PHARMA_TEMPLATE))
     # drop all template slides, keep masters/layouts/theme
     sldIdLst = prs.slides._sldIdLst
     for sldId in list(sldIdLst):

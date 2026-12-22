@@ -34,9 +34,9 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt, Emu
 
-HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-OUT = ROOT / "artifacts" / "wifi-security.pptx"
+from wifi_security.paths import ARTIFACTS
+
+OUT = ARTIFACTS / "wifi-security.pptx"
 FRAMES = {
     "c1": pathlib.Path("/tmp/opencode/deck-c1.jpg"),
     "c2": pathlib.Path("/tmp/opencode/deck-c2.jpg"),

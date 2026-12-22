@@ -39,3 +39,10 @@ components are NOT covered by that license:
      at runtime. Their ownership could not be confirmed as
      maintainer-authored, so per the restructure spec's safe default they
      stay external and are documented here rather than vendored.
+
+6. shape_one.py narration helper (external prerequisite, not vendored)
+   - The pause-shaping helper invoked by narration synthesis lives
+     outside this repository (~/tts-work/shape_one.py) and is run via
+     the external CosyVoice venv. Its ownership could not be confirmed
+     as maintainer-authored, so per the safe default it stays external
+     and is documented here rather than vendored (same checkpoint as §5).

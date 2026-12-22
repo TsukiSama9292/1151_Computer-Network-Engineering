@@ -32,14 +32,13 @@ except Exception:  # DP alignment tolerates s/t mismatch via substitutions
     def _to_trad(text: str) -> str:
         return text
 
-HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-SRT = ROOT / "artifacts" / "wifi-security.srt"
-TIMESTAMPS = HERE / "timestamps.json"
-NARR = HERE / "narration"
-MDIR = pathlib.Path(
-    "/home/user/tts-work/asr/"
-    "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09")
+from wifi_security.paths import ARTIFACTS, VIDEO_DIR
+SRT = ARTIFACTS / "wifi-security.srt"
+TIMESTAMPS = VIDEO_DIR / "timestamps.json"
+NARR = VIDEO_DIR / "narration"
+from wifi_security.paths import ASR_MODEL_DIR
+
+MDIR = ASR_MODEL_DIR
 SEG_WAV = {"S0": "s0.wav", "S1": "s1.wav", "C1": "c1.wav",
            "C2": "c2.wav", "C3": "c3.wav", "B1": "b1.wav",
            "C4": "c4.wav", "C5": "c5.wav", "C6": "c6.wav",
