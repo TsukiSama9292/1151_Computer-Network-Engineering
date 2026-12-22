@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Real-GUI Packet Tracer 9.0.1 driver built on the local AT-SPI + XTest skill.
 
 AT-SPI is read-only element lookup (atspi_probe.py); every click/drag/key is

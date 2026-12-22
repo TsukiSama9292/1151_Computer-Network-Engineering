@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """接縫測試：中央 paths 模組（spec 預同意的唯一新接縫）。"""
 import importlib
 import os

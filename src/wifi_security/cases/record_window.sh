@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 # Full-screen recording under X11 + KDE (1920x1080 entire screen).
 #
 # Method: query the X root window dimensions with xdpyinfo, then capture the

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Align SRT cues to actual speech via SenseVoice ASR timestamps.
 
 Run with the CosyVoice venv (has sherpa-onnx):

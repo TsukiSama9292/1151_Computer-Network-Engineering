@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Disclosed offline repair for Enterprise case .pkt files (Cases 4-6).
 
 PT 9.0.1's WLC Web GUI cannot create DHCP scopes (New button dead,

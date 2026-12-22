@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Ticket 01 drag spike — reproducible blank-to-saved harness (TDD seam).
 
 Seam under test (spec Testing Decisions): observable behaviour on the

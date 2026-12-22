@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Clean-rebuild Case 6 (Enterprise wrong password) from a blank canvas.
 
 Same Enterprise stack as Case 4; the laptop attempts alice with the

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """中央路徑接縫：專案根目錄、資料層、暫存目錄與外部相依位置的唯一來源。
 
 所有腳本經由此模組取得路徑，不再各自以相對父目錄推算。
@@ -7,6 +9,9 @@
 - ``SMART_PHARMA_TEMPLATE``：簡報範本 pptx 路徑
 - ``ASR_MODEL_DIR``：語音辨識模型目錄
 - ``COSYVOICE_DIR``：CosyVoice clone 目錄
+- ``VOICE_PROMPT_WAV``：旁白合成提示音檔
+- ``SHAPE_ONE``：旁白停頓後製輔助腳本
+- ``COSY_VENV_PYTHON``：CosyVoice venv 的 python
 """
 import importlib.resources
 import os

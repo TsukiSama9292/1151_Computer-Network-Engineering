@@ -13,7 +13,7 @@ Spec: `spec.md`（ready-for-agent）。ADR: `docs/adr/0001-mit-main-gpl-submodul
 - [x] R04 Code Review（04）
 - [x] 05 Contract — 刪除舊位置與死腳本（Blocked by: 03, 04）
 - [x] R05 Code Review（05）
-- [ ] 06 文件與授權標頭補完（Blocked by: 03, 04）
-- [ ] R06 Code Review（06）
+- [x] 06 文件與授權標頭補完（Blocked by: 03, 04）
+- [x] R06 Code Review（06）
 - [ ] 07 整合驗收（輕量）（Blocked by: 05, 06）
 - [ ] R07 Code Review（07）

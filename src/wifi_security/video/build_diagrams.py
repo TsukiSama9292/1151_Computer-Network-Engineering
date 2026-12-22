@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Build two NEW concept diagrams (no legacy screenshots).
 
 - diagram-8021x.png: 802.1X flow Supplicant -> NAS/WLC -> RADIUS with

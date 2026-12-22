@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Ticket 10 narration synthesis (script2) with the approved recipe.
 
 Recipe (定版, per artifacts/video/cues.md):

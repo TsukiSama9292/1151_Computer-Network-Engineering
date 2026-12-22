@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Ticket 11 film assembly: six clean chapters + animation bridges +
 intro/outro synthesis, aligned to Ticket 10 narration.
 

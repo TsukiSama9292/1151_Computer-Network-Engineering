@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Ticket 02 WLC spike verification via saved .pkt decode (primary seam).
 
 Expected values are literals from spec.md Implementation Decisions

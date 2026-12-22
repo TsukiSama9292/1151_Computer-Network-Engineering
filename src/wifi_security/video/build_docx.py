@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Build the Word report (.docx) from the verified deliverables.
 
 Mirrors the deck + film: topic, six cases mapped to sub-questions

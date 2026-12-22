@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Clean-rebuild Case 4 (Alice Enterprise, WPA2-Enterprise/802.1X) from a
 blank Packet Tracer canvas.
 

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Build the new 11-slide Wi-Fi deck from the Smart Pharma reference template.
 
 Template: selected via SMART_PHARMA_TEMPLATE env var (see wifi_security.paths)

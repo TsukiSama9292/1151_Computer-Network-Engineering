@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Clean-rebuild Case 3 (WPA2-Personal, wrong PSK) from a blank PT canvas.
 
 All device creation, cabling, configuration, association, ping and Save As

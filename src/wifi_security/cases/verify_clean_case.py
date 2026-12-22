@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """Primary .pkt verification for clean-rebuild case chapters (Cases 1-6).
 
 Decodes the saved .pkt with the Packet Tracer 9 reader (pt9.py) and checks

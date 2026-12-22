@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 """XTest GUI helper for Packet Tracer walkthroughs (X11 + KDE).
 
 Coordinate assumptions (documented, verified on this machine):

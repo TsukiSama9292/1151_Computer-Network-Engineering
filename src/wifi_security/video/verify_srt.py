@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 TsukiSama9292
 import sys, json, pathlib, re, statistics
 from wifi_security.paths import ARTIFACTS, VIDEO_DIR
 from wifi_security.video import align_srt as A
