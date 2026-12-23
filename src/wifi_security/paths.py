@@ -14,7 +14,7 @@
 - ``TTS_MODEL_DIR``：CosyVoice3 模型權重目錄（uv 腳本下載）
 - ``VOICE_PROMPT_WAV``：旁白合成提示音檔
 - ``SHAPE_ONE``：旁白停頓後製輔助腳本
-- ``GUI_HELPERS_DIR``：外部 atspi_probe/xtest 目錄（預設 skill scripts）
+- ``PT_RECORD_PIDFILE``：錄影 pidfile（預設 artifacts/.tmp/pt-record.pid）
 """
 import importlib.resources
 import os
@@ -72,13 +72,11 @@ TTS_MODEL_DIR = _env_path(
 
 RECORD_SH = (importlib.resources.files("wifi_security.cases")
              / "record_window.sh")
+RECORD_PIDFILE = _env_path("PT_RECORD_PIDFILE", TMP_DIR / "pt-record.pid")
 
 VOICE_PROMPT_WAV = _env_path(
     "VOICE_PROMPT_WAV", _HOME / "tts-work" / "voiceclone2" / "prompt-part3-original.wav")
 SHAPE_ONE = _env_path("SHAPE_ONE", _HOME / "tts-work" / "shape_one.py")
-GUI_HELPERS_DIR = _env_path(
-    "GUI_HELPERS_DIR",
-    _HOME / ".agents" / "skills" / "atspi-xtest-gui-automation" / "scripts")
 
 
 def run_checked(cmd, **kwargs):
@@ -92,12 +90,3 @@ def run_checked(cmd, **kwargs):
         raise RuntimeError(
             f"指令失敗（exit {result.returncode}）：{' '.join(str(c) for c in cmd[:6])} ...\n{detail[-2000:]}")
     return result
-
-
-def gui_helpers_missing_hint() -> str:
-    return (f"找不到 GUI 輔助模組（atspi_probe/xtest）：{GUI_HELPERS_DIR}\n"
-            "案例建置管線目前需要這兩個外部檔案；它們不在本倉庫內"
-            "（見 NOTICE §5，權利狀態未確認為自有作品）。\n"
-            "請將檔案放進該目錄、或設定 GUI_HELPERS_DIR 指向其所在目錄；"
-            "無法取得時，案例建置管線目前無法執行。"
-            "驗證/修復管線（verify_*、repair_*）不受此限制。")

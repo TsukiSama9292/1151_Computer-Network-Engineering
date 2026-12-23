@@ -12,14 +12,14 @@
 |---|---|---|
 | `.pkt` 驗證（`verify_clean_case`／`verify_design_table`） | ✅ 只要子模組與本機 `.pkt` 證據檔存在 | pt9 子模組、目標 `.pkt`（本機媒體，不入庫） |
 | 影片組裝素材檢查 | ✅ 只檢查輸入缺檔（`build_film --help` 可先看參數） | 錄影、靜幀、旁白都是本機媒體，不入庫 |
-| 案例建置（`build_case1`–`build_case6`） | ❌ 目前無法在公開 clone 直接執行 | Packet Tracer、X11/AT-SPI、`atspi_probe`/`xtest` 外部模組（見下方） |
+| 案例建置（`build_case1`–`build_case6`） | ⚠️ 程式與輔助模組已隨倉庫提供，但仍需要桌面環境 | Packet Tracer、X11/AT-SPI、1920×1080/KDE（見下方） |
 | 簡報產生（`build_deck_v3`） | ❌ 缺範本時會直接停下並提示 | Smart-Pharma 範本 pptx（不在倉庫內） |
 | 字幕對齊（`align_srt`/`verify_srt`） | ❌ 缺 ASR 模型或旁白時會提示 | SenseVoice 模型目錄、旁白 wav、既有 srt/timestamps |
 | TTS 合成（`synth_narration2`） | ⚠️ 程式可跑，前提是模型與提示音齊全 | NVIDIA GPU/CUDA、模型 9 GB、提示音、`shape_one.py` |
 
-案例建置不是「裝個套件就能跑」：驅動假設 **X11、1920×1080、Packet Tracer 最大化、KDE 面板在下方**，
-且需要外部 `atspi_probe`/`xtest`（所有權未確認為自有作品，不隨倉庫散佈，見 `NOTICE` §5）。
-沒有這些前置時，請不要把座標硬改到別的解析度硬跑，先看下方「外部檔案清單」。
+案例建置不是「裝個套件就能跑」：`atspi_probe`/`xtest` 已收進套件
+（`src/wifi_security/cases/`），但驅動仍假設 **X11、1920×1080、Packet Tracer 最大化、KDE 面板在下方**。
+沒有這些桌面環境時，請不要把座標硬改到別的解析度硬跑，先看下方「外部檔案清單」。
 
 ## 快速開始
 
@@ -52,7 +52,6 @@ uv run python -m unittest tests.test_paths     # 應 9 測通過（首跑需先 
 
 | 檔案／目錄 | 用途 | 預設位置 | 處理方式 |
 |---|---|---|---|
-| `atspi_probe.py`、`xtest.py` | 案例驅動定位與 XTest 輸入 | `~/.agents/skills/atspi-xtest-gui-automation/scripts/`（`GUI_HELPERS_DIR`） | 自行放入該目錄或設定 `GUI_HELPERS_DIR`；沒有時案例建置停下，驗證/修復不受影響 |
 | Smart-Pharma 範本 pptx | 簡報 masters/layouts/theme | `~/Desktop/Smart-Pharma-Factory_…2026-12-17.pptx`（`SMART_PHARMA_TEMPLATE`） | 自行提供範本並指向它；沒有就跳過簡報管線 |
 | SenseVoice ASR 模型 | 字幕對齊／驗證 | `~/tts-work/asr/sherpa-onnx-…`（`ASR_MODEL_DIR`） | 自行提供模型目錄；缺檔時 `align_srt` 會提示後停止 |
 | 提示音 wav | TTS zero-shot 提示 | `~/tts-work/voiceclone2/prompt-part3-original.wav`（`VOICE_PROMPT_WAV`） | 自行提供提示音；缺檔時 `synth_narration2` 會提示後停止 |
@@ -84,7 +83,6 @@ uv run python -m unittest tests.test_paths     # 應 9 測通過（首跑需先 
 | `TTS_MODEL_DIR` | CosyVoice3 模型權重目錄（預設 `models/Fun-CosyVoice3-0.5B`） |
 | `VOICE_PROMPT_WAV` | 旁白合成提示音檔 |
 | `SHAPE_ONE` | 旁白停頓後製輔助腳本 |
-| `GUI_HELPERS_DIR` | 外部 `atspi_probe`/`xtest` 目錄 |
 
 另：X11 驅動直接讀取的環境變數（`DISPLAY`、`XAUTHORITY`、`PT_DEBUG_DIR` 等）不在上表，見 `ptdriver` 原始碼。
 
@@ -148,7 +146,8 @@ uv run --group tts python -m wifi_security.video.synth_narration2 --only=C1
   subprocess 呼叫、不 import。
 - CosyVoice：Apache-2.0（上游授權，見子模組 `LICENSE`），以子模組引用；
   推論依賴由本專案 `tts` 群組管理。模型權重另依上游條款，下載後未隨倉庫散佈。
-- 其餘外部檔案（範本、提示音、GUI 輔助模組、`shape_one.py`）所有權未確認為自有作品者，
+- GUI 輔助模組（`atspi_probe`/`xtest`）：已收進套件（`src/wifi_security/cases/`），MIT 授權，見 `NOTICE` §5。
+- 其餘外部檔案（範本、提示音、`shape_one.py`）所有權未確認為自有作品者，
   一律維持外部、只在 `NOTICE` 說明。完整邊界見根目錄 `NOTICE`（§1 pt9、§2 AI_Animation、
   §3 範本、§4 CosyVoice、§5 GUI 輔助模組、§6 shape_one）。
   決策理由見 `docs/adr/0001-mit-main-gpl-submodule.md`。

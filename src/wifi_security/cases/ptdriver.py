@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 TsukiSama9292
-"""Real-GUI Packet Tracer 9.0.1 driver built on the local AT-SPI + XTest skill.
+"""Real-GUI Packet Tracer 9.0.1 driver built on the in-package AT-SPI + XTest helpers.
 
 AT-SPI is read-only element lookup (atspi_probe.py); every click/drag/key is
 sent as a real XTest event (xtest.py). No do_action and no MCP bridge.
@@ -18,18 +18,10 @@ import subprocess
 import sys
 import time
 
-from wifi_security.paths import (
-    GUI_HELPERS_DIR,
-    PT_APPIMAGE,
-    PT9HOME,
-    RECORD_SH,
-    TMP_DIR,
-    gui_helpers_missing_hint,
-)
+from wifi_security.paths import PT_APPIMAGE, PT9HOME, RECORD_PIDFILE, RECORD_SH, TMP_DIR
 
-# GUI 輔助模組延遲到真正需要時才載入（lazy）：讓 --help 與純驗證路徑
-# 能在沒有輔助模組的機器上先印出說明；真正啟動 GUI 時才檢查並提示。
-SKILL_SCRIPTS = GUI_HELPERS_DIR
+# GUI 輔助模組（atspi_probe/xtest）已收進套件內，但仍延遲到真正需要時
+# 才載入：讓 --help 與純驗證路徑能在沒有桌面/GI 的機器上先印出說明。
 _ap = None
 _xt = None
 
@@ -38,13 +30,9 @@ def _load_gui_helpers():
     global _ap, _xt
     if _ap is not None and _xt is not None:
         return _ap, _xt
-    if str(SKILL_SCRIPTS) not in sys.path:
-        sys.path.insert(0, str(SKILL_SCRIPTS))
-    try:
-        import atspi_probe as ap_mod  # noqa: F401
-        import xtest as xt_mod  # noqa: F401
-    except ImportError as exc:
-        raise RuntimeError(gui_helpers_missing_hint()) from exc
+    from wifi_security.cases import atspi_probe as ap_mod
+    from wifi_security.cases import xtest as xt_mod
+
     _ap, _xt = ap_mod, xt_mod
     return _ap, _xt
 
@@ -74,7 +62,7 @@ XAUTHORITY = os.environ.get("XAUTHORITY", str(pathlib.Path.home() / ".Xauthority
 os.environ.setdefault("DISPLAY", DISPLAY)
 os.environ.setdefault("XAUTHORITY", XAUTHORITY)
 PT_LOG = TMP_DIR / "pt9-driver.log"
-PIDFILE = TMP_DIR / "pt-record.pid"
+PIDFILE = RECORD_PIDFILE
 os.environ.setdefault("PT_RECORD_PIDFILE", str(PIDFILE))
 
 DEVICE_WINDOW_RECT = (610, 178, 700, 680)

@@ -4,7 +4,8 @@ Third-party notices and licensing boundary
 
 This repository is licensed under the MIT License (see LICENSE) for all
 maintainer-authored code and documents. The following third-party
-components are NOT covered by that license:
+components are NOT covered by that license (§5 is maintainer-authored
+and covered by the MIT License):
 
 1. packet-tracer-pkt-format (pt9.py decoder)
    - License: GNU GPL v3 or later (GPL-3.0-or-later)
@@ -39,12 +40,12 @@ components are NOT covered by that license:
      (uv.lock); onnxruntime-gpu 1.19.2 (1.18 lacks libcublasLt.so.11
      on this host) and pyworld are required at runtime.
 
-5. AT-SPI/XTest GUI helper modules (external prerequisite, not vendored)
-   - atspi_probe.py / xtest.py from the local atspi-xtest-gui-automation
-     skill (~/.agents/skills/.../scripts) are imported by the case driver
-     at runtime. Their ownership could not be confirmed as
-     maintainer-authored, so per the restructure spec's safe default they
-     stay external and are documented here rather than vendored.
+5. AT-SPI/XTest GUI helper modules (in-package, MIT)
+   - atspi_probe.py / xtest.py are maintainer-authored helpers vendored
+     into this repository under src/wifi_security/cases/ and licensed
+     under the MIT License above. They are imported lazily by the case
+     driver. The originals remain in the local skill directory;
+     this repository carries its own copies.
 
 6. shape_one.py narration helper (external prerequisite, not vendored)
    - The pause-shaping helper invoked by narration synthesis lives
@@ -52,4 +53,4 @@ components are NOT covered by that license:
      SHAPE_ONE) and is run with the uv-managed interpreter. Its
      ownership could not be confirmed as maintainer-authored, so per
      the safe default it stays external and is documented here rather
-     than vendored (same checkpoint as §5).
+     than vendored.
