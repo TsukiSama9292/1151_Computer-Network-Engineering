@@ -18,16 +18,53 @@ import subprocess
 import sys
 import time
 
-from wifi_security.paths import RECORD_SH, TMP_DIR
+from wifi_security.paths import (
+    GUI_HELPERS_DIR,
+    PT_APPIMAGE,
+    PT9HOME,
+    RECORD_SH,
+    TMP_DIR,
+    gui_helpers_missing_hint,
+)
 
-SKILL_SCRIPTS = pathlib.Path.home() / ".agents/skills/atspi-xtest-gui-automation/scripts"
-if str(SKILL_SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SKILL_SCRIPTS))
-import atspi_probe as ap  # noqa: E402
-import xtest as xt  # noqa: E402
+# GUI 輔助模組延遲到真正需要時才載入（lazy）：讓 --help 與純驗證路徑
+# 能在沒有輔助模組的機器上先印出說明；真正啟動 GUI 時才檢查並提示。
+SKILL_SCRIPTS = GUI_HELPERS_DIR
+_ap = None
+_xt = None
+
+
+def _load_gui_helpers():
+    global _ap, _xt
+    if _ap is not None and _xt is not None:
+        return _ap, _xt
+    if str(SKILL_SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(SKILL_SCRIPTS))
+    try:
+        import atspi_probe as ap_mod  # noqa: F401
+        import xtest as xt_mod  # noqa: F401
+    except ImportError as exc:
+        raise RuntimeError(gui_helpers_missing_hint()) from exc
+    _ap, _xt = ap_mod, xt_mod
+    return _ap, _xt
+
+
+class _LazyModule:
+    """將 ap/xt 延遲解析到 _load_gui_helpers()，避免 import 期副作用。"""
+
+    def __init__(self, name: str):
+        self._name = name
+
+    def __getattr__(self, item):
+        ap_mod, xt_mod = _load_gui_helpers()
+        target = ap_mod if self._name == "ap" else xt_mod
+        return getattr(target, item)
+
+
+ap = _LazyModule("ap")
+xt = _LazyModule("xt")
 
 TMP_DIR.mkdir(parents=True, exist_ok=True)
-PT_APPIMAGE = pathlib.Path("/opt/pt/packettracer.AppImage")
 DISPLAY = os.environ.get("DISPLAY", ":0")
 XAUTHORITY = os.environ.get("XAUTHORITY", str(pathlib.Path.home() / ".Xauthority"))
 # subprocess helpers (xwininfo/xdotool in this module and in xtest.py)
@@ -38,6 +75,7 @@ os.environ.setdefault("DISPLAY", DISPLAY)
 os.environ.setdefault("XAUTHORITY", XAUTHORITY)
 PT_LOG = TMP_DIR / "pt9-driver.log"
 PIDFILE = TMP_DIR / "pt-record.pid"
+os.environ.setdefault("PT_RECORD_PIDFILE", str(PIDFILE))
 
 DEVICE_WINDOW_RECT = (610, 178, 700, 680)
 CLOSE_X = (1297, 159)
@@ -68,7 +106,17 @@ def _pt_pids() -> list[int]:
     return pids
 
 
+def _recorded_ffmpeg_pid() -> int | None:
+    """讀錄影 pidfile 指向的 ffmpeg（本專案自己啟動的錄影才終止）。"""
+    try:
+        pid = int(PIDFILE.read_text().strip())
+    except (FileNotFoundError, ValueError):
+        return None
+    return pid if pid > 0 else None
+
+
 def kill_pt(wait: bool = True) -> None:
+    """只終止本專案啟動的 Packet Tracer 與自己留下的錄影，不全域殺 ffmpeg。"""
     pids = _pt_pids()
     for pid in pids:
         try:
@@ -83,7 +131,12 @@ def kill_pt(wait: bool = True) -> None:
             os.kill(pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
-    subprocess.run(["pkill", "-x", "ffmpeg"], check=False)
+    rec_pid = _recorded_ffmpeg_pid()
+    if rec_pid is not None:
+        try:
+            os.kill(rec_pid, signal.SIGINT)
+        except ProcessLookupError:
+            pass
     try:
         PIDFILE.unlink()
     except FileNotFoundError:
@@ -150,6 +203,11 @@ def _click_file_menu() -> None:
 
 
 def launch_pt(clean: bool = True, timeout: float = 45.0) -> None:
+    if not PT_APPIMAGE.is_file():
+        raise RuntimeError(
+            f"找不到 Packet Tracer 啟動檔：{PT_APPIMAGE}\n"
+            "請確認 PT9HOME/PT_APPIMAGE 環境變數，預設路徑見 README「系統前置需求」。")
+    _load_gui_helpers()
     if clean:
         kill_pt()
     PT_LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -159,7 +217,7 @@ def launch_pt(clean: bool = True, timeout: float = 45.0) -> None:
         "XAUTHORITY": XAUTHORITY,
         "HOME": str(pathlib.Path.home()),
         "QT_ACCESSIBILITY": "1",
-        "PT9HOME": "/opt/pt",
+        "PT9HOME": str(PT9HOME),
     })
     logf = open(PT_LOG, "wb")
     subprocess.Popen(

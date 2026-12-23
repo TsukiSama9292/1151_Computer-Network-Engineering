@@ -58,13 +58,18 @@ def _block_replace(xml: str, marker: str, old: str, new: str,
 
 
 def repair(pkt: pathlib.Path) -> None:
-    backup = pkt.with_suffix(".preclean.bak")
-    if not backup.exists():
-        backup.write_bytes(pkt.read_bytes())
+    from wifi_security.paths import pt9_missing_hint, run_checked
+
+    if not PT9.is_file():
+        raise SystemExit(pt9_missing_hint())
+    import time as _time
+
+    backup = pkt.with_suffix(f".preclean-{_time.strftime('%Y%m%d%H%M%S')}.bak")
+    backup.write_bytes(pkt.read_bytes())
     with tempfile.NamedTemporaryFile(suffix=".xml", delete=False) as tf:
         xml_path = pathlib.Path(tf.name)
-    subprocess.run(["python3", str(PT9), "decode", str(pkt),
-                    "-o", str(xml_path)], check=True, capture_output=True)
+    run_checked(["python3", str(PT9), "decode", str(pkt),
+                 "-o", str(xml_path)])
     xml = xml_path.read_text()
     xml = _block_replace(xml, r"<NAME[^>]*>EntLAP</NAME>",
                          "<PRIMARY_AC>0.0.0.0</PRIMARY_AC>",
@@ -72,9 +77,8 @@ def repair(pkt: pathlib.Path) -> None:
     xml = _block_replace(xml, r'model="WLC-2504"',
                          "<ASSOCIATED_PORTS/>", POOL, 2)
     xml_path.write_text(xml)
-    subprocess.run(["python3", str(PT9), "encode", str(xml_path),
-                    "--format", "pkt", "-o", str(pkt)],
-                   check=True, capture_output=True)
+    run_checked(["python3", str(PT9), "encode", str(xml_path),
+                 "--format", "pkt", "-o", str(pkt)])
     xml_path.unlink(missing_ok=True)
     print(f"repaired {pkt} (backup: {backup})")
 

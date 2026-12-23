@@ -95,7 +95,11 @@ def run(cmd: list[str]) -> None:
     limited = limit_ffmpeg(cmd)
     # 8 GiB address-space cap + at most 4 threads; serial by design.
     resource.setrlimit(resource.RLIMIT_AS, (8 * 1024**3, 8 * 1024**3))
-    subprocess.run(limited, check=True, capture_output=True)
+    result = subprocess.run(limited, capture_output=True, text=True)
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout or "").strip()
+        raise RuntimeError(
+            f"ffmpeg 失敗（exit {result.returncode}）：{' '.join(cmd[:6])} ...\n{detail[-2000:]}")
 
 
 def limit_ffmpeg(cmd: list[str]) -> list[str]:
@@ -322,11 +326,29 @@ def parse_display_script() -> dict[str, str]:
     return out
 
 
+def _require_inputs() -> None:
+    missing = [src for _name, _kind, src, _narr in SEGMENTS if not src.is_file()]
+    missing += [NARR / narr for _name, _kind, _src, narr in SEGMENTS
+                if not (NARR / narr).is_file()]
+    if missing:
+        lines = "\n".join(f"  - {p}" for p in missing)
+        raise SystemExit(
+            "缺少成片輸入檔案（全新 clone 本來就沒有這些本機媒體）：\n"
+            f"{lines}\n"
+            "錄影與旁白需先由案例建置與 TTS 管線產生；"
+            "請見 README「執行管線」的輸入依賴說明，不要直接重跑本腳本補檔。")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--work-dir", type=pathlib.Path,
                     default=TMP_DIR / "film-work")
+    ap.add_argument("--output", type=pathlib.Path, default=OUT_FILM,
+                    help="成片輸出路徑（預設 artifacts/wifi-security.mp4）")
+    ap.add_argument("--yes-overwrite", action="store_true",
+                    help="允許覆寫既有成片/字幕/時間戳（預設會先備份再寫入 work 目錄）")
     args = ap.parse_args()
+    _require_inputs()
     work = args.work_dir
     work.mkdir(parents=True, exist_ok=True)
     display = parse_display_script()
@@ -363,16 +385,32 @@ def main() -> int:
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
          "-i", str(list_file), "-c", "copy", str(nosub)])
     srt_text = build_srt(timeline, display)
-    OUT_SRT.write_text(srt_text, encoding="utf-8")
+    out_film = args.output
+    out_srt = out_film.with_suffix(".srt")
+    import time as _time
+
+    _suffix = _time.strftime("%Y%m%d%H%M%S")
+    if (out_film.exists() or out_srt.exists()) and not args.yes_overwrite:
+        if out_film.exists():
+            out_film.with_suffix(f".mp4.{_suffix}.bak").write_bytes(
+                out_film.read_bytes())
+        if out_srt.exists():
+            out_srt.with_suffix(f".srt.{_suffix}.bak").write_text(
+                out_srt.read_text(encoding="utf-8"), encoding="utf-8")
+        _ts = VIDEO_DIR / "timestamps.json"
+        if _ts.is_file():
+            _ts.with_suffix(f".json.{_suffix}.bak").write_text(
+                _ts.read_text(encoding="utf-8"), encoding="utf-8")
+    out_srt.write_text(srt_text, encoding="utf-8")
     # External subtitles only (no burn-in): ship the clean concat
     # as the film; the generated SRT sits alongside it.
     import shutil
-    shutil.copyfile(nosub, OUT_FILM)
+    shutil.copyfile(nosub, out_film)
     (VIDEO_DIR / "timestamps.json").write_text(
         json.dumps({k: {"start": round(v[0], 2), "end": round(v[1], 2)}
                     for k, v in timeline.items()}, ensure_ascii=False,
                    indent=1), encoding="utf-8")
-    print(f"FILM_OK {OUT_FILM} duration={probe_duration(OUT_FILM):.1f}s",
+    print(f"FILM_OK {out_film} duration={probe_duration(out_film):.1f}s",
           flush=True)
     return 0
 

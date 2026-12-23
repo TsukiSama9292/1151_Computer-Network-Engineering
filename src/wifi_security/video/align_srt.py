@@ -47,11 +47,24 @@ SEG_WAV = {"S0": "s0.wav", "S1": "s1.wav", "C1": "c1.wav",
            "B2": "b2.wav", "S-OUT": "s-out.wav"}
 CANON = {"鑰": "要"}
 
-rec = sherpa_onnx.OfflineRecognizer.from_sense_voice(
-    tokens=str(MDIR / "tokens.txt"), model=str(MDIR / "model.int8.onnx"),
-    num_threads=4, sample_rate=16000, feature_dim=80,
-    decoding_method="greedy_search", debug=False, provider="cpu",
-    language="auto", use_itn=True)
+_rec = None
+
+
+def _get_rec():
+    global _rec
+    if _rec is None:
+        for req in (MDIR / "tokens.txt", MDIR / "model.int8.onnx"):
+            if not req.is_file():
+                raise SystemExit(
+                    f"找不到 ASR 模型檔：{req}\n"
+                    "請先以 ASR_MODEL_DIR 指向 SenseVoice 模型目錄，"
+                    "或將模型放到預設位置；見 README「外部檔案清單」。")
+        _rec = sherpa_onnx.OfflineRecognizer.from_sense_voice(
+            tokens=str(MDIR / "tokens.txt"), model=str(MDIR / "model.int8.onnx"),
+            num_threads=4, sample_rate=16000, feature_dim=80,
+            decoding_method="greedy_search", debug=False, provider="cpu",
+            language="auto", use_itn=True)
+    return _rec
 
 
 def asr_chars(wav: pathlib.Path) -> tuple[list[str], list[float]]:
@@ -63,9 +76,10 @@ def asr_chars(wav: pathlib.Path) -> tuple[list[str], list[float]]:
         samples = np.interp(np.linspace(0, len(samples) - 1, n),
                             np.arange(len(samples)),
                             samples).astype("float32")
-    stream = rec.create_stream()
+    recognizer = _get_rec()
+    stream = recognizer.create_stream()
     stream.accept_waveform(16000, samples.astype("float32"))
-    rec.decode_stream(stream)
+    recognizer.decode_stream(stream)
     r = stream.result
     chars: list[str] = []
     times: list[float] = []

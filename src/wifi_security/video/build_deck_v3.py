@@ -167,6 +167,11 @@ def new_slide(prs, layout_name: str):
 
 
 def main() -> int:
+    if not SMART_PHARMA_TEMPLATE.is_file():
+        raise SystemExit(
+            f"找不到簡報範本：{SMART_PHARMA_TEMPLATE}\n"
+            "請以 SMART_PHARMA_TEMPLATE 指向範本 pptx；"
+            "範本不在本倉庫內（見 NOTICE §3），缺範本時此管線無法執行。")
     prs = Presentation(str(SMART_PHARMA_TEMPLATE))
     # drop all template slides, keep masters/layouts/theme
     sldIdLst = prs.slides._sldIdLst

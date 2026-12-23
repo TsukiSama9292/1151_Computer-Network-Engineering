@@ -11,13 +11,14 @@
 # Usage:
 #   record_window.sh start <output.mp4>    # starts ffmpeg in background
 #   record_window.sh stop                  # SIGINT ffmpeg (finalizes mp4)
-# Env: DISPLAY (default :0), FRAMERATE (default 30), CRF (default 20)
+# Env: DISPLAY (default :0), FRAMERATE (default 30), CRF (default 20),
+#      PT_RECORD_PIDFILE (與 ptdriver 共用，預設 artifacts/.tmp/pt-record.pid)
 set -euo pipefail
 DISPLAY="${DISPLAY:-:0}"
 export DISPLAY
 FRAMERATE="${FRAMERATE:-30}"
 CRF="${CRF:-20}"
-PIDFILE="${TMPDIR:-/tmp}/pt-record.pid"
+PIDFILE="${PT_RECORD_PIDFILE:-artifacts/.tmp/pt-record.pid}"
 
 screen_size() {
     # Read the full X screen size (expected 1920x1080 on this host).

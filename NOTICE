@@ -28,7 +28,7 @@ components are NOT covered by that license:
      by path (SMART_PHARMA_TEMPLATE) and is not distributed with this
      repository.
 
-4. CosyVoice (git submodule; runtime dependencies managed by uv)
+4. CosyVoice (Apache-2.0; git submodule; runtime dependencies managed by uv)
    - Referenced as a git submodule under third_party/ (pinned commit);
      its code and license remain those of the upstream project.
    - The inference-stack dependencies are declared in this project's

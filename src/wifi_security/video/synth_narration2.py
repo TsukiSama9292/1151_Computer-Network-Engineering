@@ -20,7 +20,14 @@ import pathlib
 import subprocess
 import sys
 
-from wifi_security.paths import COSYVOICE_DIR, SHAPE_ONE, TTS_MODEL_DIR, VIDEO_DIR, VOICE_PROMPT_WAV
+from wifi_security.paths import (
+    COSYVOICE_DIR,
+    SHAPE_ONE,
+    TTS_MODEL_DIR,
+    VIDEO_DIR,
+    VOICE_PROMPT_WAV,
+    run_checked,
+)
 
 sys.path.append(str(COSYVOICE_DIR / "third_party" / "Matcha-TTS"))
 sys.path.insert(0, str(COSYVOICE_DIR))
@@ -74,6 +81,16 @@ def loudnorm_x2(src: pathlib.Path, dst: pathlib.Path) -> None:
 
 
 def main() -> int:
+    _hints = {
+        PROMPT_WAV: "請以 VOICE_PROMPT_WAV 指向提示音 wav（見 NOTICE §4）。",
+        TTS_MODEL_DIR: "請先執行 download_tts_model 下載模型，"
+                       "或以 TTS_MODEL_DIR 指向既有模型目錄。",
+        SHAPE_ONE: "請以 SHAPE_ONE 指向 shape_one.py（見 NOTICE §6）。",
+    }
+    for label, path in (("提示音", PROMPT_WAV), ("TTS 模型目錄", TTS_MODEL_DIR),
+                        ("shape_one 輔助腳本", SHAPE_ONE)):
+        if not path.exists():
+            raise SystemExit(f"找不到{label}：{path}\n{_hints[path]}")
     print(f"prompt md5: {md5_of(PROMPT_WAV)}  {PROMPT_WAV}", flush=True)
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -104,8 +121,7 @@ def main() -> int:
         torchaudio.save(str(raw), speech, model.sample_rate)
         shaped = OUT_DIR / f"{name.lower()}-shaped.wav"
         final = OUT_DIR / f"{name.lower()}.wav"
-        subprocess.run([sys.executable, str(SHAPE_ONE), str(raw), str(shaped)],
-                       check=True, capture_output=True)
+        run_checked([sys.executable, str(SHAPE_ONE), str(raw), str(shaped)])
         loudnorm_x2(shaped, final)
         dur = speech.shape[1] / model.sample_rate
         print(f"{name}: {len(text)} chars, {dur:.1f}s -> {final}", flush=True)

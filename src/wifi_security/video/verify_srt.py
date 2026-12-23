@@ -3,6 +3,17 @@
 import sys, json, pathlib, re, statistics
 from wifi_security.paths import ARTIFACTS, VIDEO_DIR
 from wifi_security.video import align_srt as A
+
+
+def _require(path: pathlib.Path, hint: str) -> None:
+    if not path.is_file():
+        raise SystemExit(f"找不到檔案：{path}\n{hint}")
+
+
+_require(VIDEO_DIR / "timestamps.json",
+         "請先執行 build_film 產生時間戳，或確認已同步 artifacts 資料層。")
+_require(ARTIFACTS / "wifi-security.srt",
+         "請先執行 build_film 產生外掛字幕，或確認已同步 artifacts 資料層。")
 tl=json.loads((VIDEO_DIR / "timestamps.json").read_text())
 txt=(ARTIFACTS / "wifi-security.srt").read_text(encoding="utf-8-sig")
 cues=[]
