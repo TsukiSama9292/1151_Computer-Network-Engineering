@@ -32,15 +32,15 @@ git submodule status                   # 應顯示釘選 commit（v3.4.1）
   `~/.agents/skills/atspi-xtest-gui-automation/scripts/`（所有權未確認為自有作品，
   維持外部引用，見 `NOTICE` §5）。
 - 依管線選擇性需要：Smart-Pharma 簡報範本（見環境變數）、SenseVoice ASR 模型目錄、
-  CosyVoice clone 與其 venv、旁白提示音檔與 `shape_one.py`（見 `NOTICE` §3/§4/§6）。
+  旁白提示音檔與 `shape_one.py`（見 `NOTICE` §3/§4/§6）。CosyVoice 程式碼以子模組引用、模型由 uv 腳本下載，不需外部 venv。
 
 ## Python 相依群組
 
 - `deck`：python-pptx、python-docx、Pillow（簡報/文件/圖卡管線）。
 - `asr`：sherpa-onnx、soundfile、numpy（字幕對齊與循序驗證；opencc 為選用，
   `align_srt` 無此套件時自動 fallback）。
-- `tts`：torch 2.3.1 / torchaudio 2.3.1（旁白合成；僅驗證 lock 解析，
-實際合成仍使用外部 CosyVoice venv，見 `NOTICE` §4）。
+- `tts`：CosyVoice 推論堆疊（torch 2.3.1 等，併入自上游 requirements；
+  CosyVoice 本體見 `third_party/CosyVoice` 子模組，見 `NOTICE` §4）。
 
 ## 環境變數（paths 模組單一來源，未設定時 fallback 至目前本機位置）
 
@@ -49,10 +49,10 @@ git submodule status                   # 應顯示釘選 commit（v3.4.1）
 | `PT9_PY` | pt9 解碼器路徑（預設子模組位置） |
 | `SMART_PHARMA_TEMPLATE` | 簡報範本 pptx |
 | `ASR_MODEL_DIR` | SenseVoice 模型目錄 |
-| `COSYVOICE_DIR` | CosyVoice clone 目錄 |
+| `COSYVOICE_DIR` | CosyVoice 目錄（預設 `third_party/CosyVoice` 子模組） |
+| `TTS_MODEL_DIR` | CosyVoice3 模型權重目錄（預設 `models/Fun-CosyVoice3-0.5B`） |
 | `VOICE_PROMPT_WAV` | 旁白合成提示音檔 |
 | `SHAPE_ONE` | 旁白停頓後製輔助腳本 |
-| `COSY_VENV_PYTHON` | CosyVoice venv 的 python |
 
 另：X11 驅動直接讀取的環境變數（`DISPLAY`、`XAUTHORITY`、`PT_DEBUG_DIR` 等）不在上表，見 `ptdriver` 原始碼。
 
@@ -78,10 +78,12 @@ uv run --group asr python -m wifi_security.video.align_srt
 uv run --group asr python -m wifi_security.video.verify_srt
 ```
 
-旁白合成（tts 群組僅 lock 驗證；實際執行見 `NOTICE` §4 的外部 venv 說明）：
+旁白合成（先下載模型一次，約 9 GB，下載到 untracked 的 `models/`）：
 
 ```bash
-PYTHONPATH=src "${COSY_VENV_PYTHON:-$HOME/tts-work/cosy-venv/bin/python}" -m wifi_security.video.synth_narration2
+uv sync --group tts
+uv run --group tts python -m wifi_security.video.download_tts_model
+uv run --group tts python -m wifi_security.video.synth_narration2 --only=C1
 ```
 
 ## 子模組政策

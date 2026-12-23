@@ -1,3 +1,6 @@
 [submodule "third_party/packet-tracer-pkt-format"]
 	path = third_party/packet-tracer-pkt-format
 	url = https://github.com/aacanadaa/packet-tracer-pkt-format.git
+[submodule "third_party/CosyVoice"]
+	path = third_party/CosyVoice
+	url = https://github.com/FunAudioLLM/CosyVoice.git

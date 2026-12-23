@@ -28,10 +28,16 @@ components are NOT covered by that license:
      by path (SMART_PHARMA_TEMPLATE) and is not distributed with this
      repository.
 
-4. CosyVoice (external prerequisite, not vendored)
-   - Narration synthesis uses a local clone of CosyVoice (selected via
-     COSYVOICE_DIR). Its code, models, and license remain those of the
-     upstream project; nothing of it is copied into this repository.
+4. CosyVoice (git submodule; runtime dependencies managed by uv)
+   - Referenced as a git submodule under third_party/ (pinned commit);
+     its code and license remain those of the upstream project.
+   - The inference-stack dependencies are declared in this project's
+     `tts` dependency group (uv.lock) instead of a separate venv.
+   - Model weights (Fun-CosyVoice3-0.5B-2512, ~9 GB) are downloaded via
+     modelscope into the untracked models/ directory; not distributed.
+   - The inference stack is pinned in the `tts` dependency group
+     (uv.lock); onnxruntime-gpu 1.19.2 (1.18 lacks libcublasLt.so.11
+     on this host) and pyworld are required at runtime.
 
 5. AT-SPI/XTest GUI helper modules (external prerequisite, not vendored)
    - atspi_probe.py / xtest.py from the local atspi-xtest-gui-automation
@@ -42,7 +48,8 @@ components are NOT covered by that license:
 
 6. shape_one.py narration helper (external prerequisite, not vendored)
    - The pause-shaping helper invoked by narration synthesis lives
-     outside this repository (~/tts-work/shape_one.py) and is run via
-     the external CosyVoice venv. Its ownership could not be confirmed
-     as maintainer-authored, so per the safe default it stays external
-     and is documented here rather than vendored (same checkpoint as §5).
+     outside this repository (~/tts-work/shape_one.py, overridable via
+     SHAPE_ONE) and is run with the uv-managed interpreter. Its
+     ownership could not be confirmed as maintainer-authored, so per
+     the safe default it stays external and is documented here rather
+     than vendored (same checkpoint as §5).

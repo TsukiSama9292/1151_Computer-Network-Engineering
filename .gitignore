@@ -26,6 +26,7 @@ __pycache__/
 audio/
 
 artifacts/.tmp/
+models/
 
 # uv virtual environment
 .venv/

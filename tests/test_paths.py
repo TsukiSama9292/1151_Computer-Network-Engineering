@@ -54,7 +54,10 @@ class TestPathsSeam(unittest.TestCase):
 
     def test_fallbacks_point_at_documented_locations(self):
         home = pathlib.Path.home()
-        self.assertEqual(self.paths.COSYVOICE_DIR, home / "tts-work/CosyVoice")
+        self.assertEqual(self.paths.COSYVOICE_DIR,
+                         self.paths.ROOT / "third_party" / "CosyVoice")
+        self.assertTrue((self.paths.COSYVOICE_DIR
+                         / "cosyvoice" / "cli" / "cosyvoice.py").is_file())
         self.assertEqual(self.paths.TMP_DIR,
                          self.paths.ARTIFACTS / ".tmp")
 

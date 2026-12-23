@@ -6,7 +6,7 @@
 Mirrors the deck + film: topic, six cases mapped to sub-questions
 Case 1/Case 2/Case 3, Case 4/Case 5, Case 6, 4, addressing table, verification matrix
 with film timestamps, WLC stack description, and disclosed limits.
-Run with cosy-venv python: ~/tts-work/cosy-venv/bin/python build_docx.py
+Run via uv: uv run --group deck python -m wifi_security.video.build_docx
 """
 from __future__ import annotations
 

@@ -9,8 +9,9 @@ Recipe (定版, per artifacts/video/cues.md):
   (user re-recorded part 3, converted only to 24kHz mono, unedited)
 - Post: shape_one pause grading + loudnorm x2 (ffmpeg)
 Rejected approaches (stock prompt, instruct mode, pitch/breath
-processing) are not used. Run with the CosyVoice venv python:
-  ~/tts-work/cosy-venv/bin/python synth_narration2.py
+processing) are not used. Run via uv:
+  uv run --group tts python -m wifi_security.video.synth_narration2 --only=C1
+(Model weights: wifi_security.video.download_tts_model.)
 """
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ import pathlib
 import subprocess
 import sys
 
-from wifi_security.paths import COSY_VENV_PYTHON, COSYVOICE_DIR, SHAPE_ONE, VIDEO_DIR, VOICE_PROMPT_WAV
+from wifi_security.paths import COSYVOICE_DIR, SHAPE_ONE, TTS_MODEL_DIR, VIDEO_DIR, VOICE_PROMPT_WAV
 
 sys.path.append(str(COSYVOICE_DIR / "third_party" / "Matcha-TTS"))
 sys.path.insert(0, str(COSYVOICE_DIR))
@@ -37,7 +38,6 @@ PROMPT_WAV = VOICE_PROMPT_WAV
 PROMPT_TEXT = ("You are a helpful assistant.<|endofprompt|>"
                "這就是家庭 WiFi 與企業 WiFi 的根本差異，"
                "企業要用獨立帳號，密碼足夠長才能建立金要。")
-VENV_PY = COSY_VENV_PYTHON
 RAW_DIR = VIDEO_DIR / "narration-raw"
 OUT_DIR = VIDEO_DIR / "narration"
 
@@ -79,9 +79,7 @@ def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     segments = parse_segments(TTS_SCRIPT)
     print(f"segments: {[name for name, _ in segments]}", flush=True)
-    model = AutoModel(
-        model_dir=str(COSYVOICE_DIR / "pretrained_models"
-                      / "Fun-CosyVoice3-0.5B"), fp16=False)
+    model = AutoModel(model_dir=str(TTS_MODEL_DIR), fp16=False)
     import sys as _sys
     only = {x for a in _sys.argv[1:] if a.startswith("--only=")
             for x in a.split("=", 1)[1].split(",") if x}
@@ -106,7 +104,7 @@ def main() -> int:
         torchaudio.save(str(raw), speech, model.sample_rate)
         shaped = OUT_DIR / f"{name.lower()}-shaped.wav"
         final = OUT_DIR / f"{name.lower()}.wav"
-        subprocess.run([str(VENV_PY), str(SHAPE_ONE), str(raw), str(shaped)],
+        subprocess.run([sys.executable, str(SHAPE_ONE), str(raw), str(shaped)],
                        check=True, capture_output=True)
         loudnorm_x2(shaped, final)
         dur = speech.shape[1] / model.sample_rate

@@ -3,8 +3,8 @@
 # Copyright (c) 2026 TsukiSama9292
 """Align SRT cues to actual speech via SenseVoice ASR timestamps.
 
-Run with the CosyVoice venv (has sherpa-onnx):
-    ~/tts-work/cosy-venv/bin/python align_srt.py [--check]
+Run via uv:
+    uv run --group asr python -m wifi_security.video.align_srt
 
 For each film segment, ASR the narration wav (token timestamps),
 DP-align the concatenated cue texts to the ASR character stream,

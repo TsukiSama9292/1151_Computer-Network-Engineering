@@ -17,7 +17,7 @@ Content rules (student-confirmed):
   of the finished film playing slides (no picture-in-picture of deck).
 - Every slide gets an explicit cut transition (no fade).
 
-Run: ~/tts-work/cosy-venv/bin/python build_deck_v3.py
+Run via uv: uv run --group deck python -m wifi_security.video.build_deck_v3
 """
 from __future__ import annotations
 

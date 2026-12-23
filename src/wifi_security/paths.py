@@ -8,10 +8,10 @@
 - ``PT9_PY``：pt9 解碼器路徑
 - ``SMART_PHARMA_TEMPLATE``：簡報範本 pptx 路徑
 - ``ASR_MODEL_DIR``：語音辨識模型目錄
-- ``COSYVOICE_DIR``：CosyVoice clone 目錄
+- ``COSYVOICE_DIR``：CosyVoice clone 目錄（預設子模組）
+- ``TTS_MODEL_DIR``：CosyVoice3 模型權重目錄（uv 腳本下載）
 - ``VOICE_PROMPT_WAV``：旁白合成提示音檔
 - ``SHAPE_ONE``：旁白停頓後製輔助腳本
-- ``COSY_VENV_PYTHON``：CosyVoice venv 的 python
 """
 import importlib.resources
 import os
@@ -51,7 +51,10 @@ ASR_MODEL_DIR = _env_path(
     "ASR_MODEL_DIR",
     _HOME / "tts-work" / "asr"
     / "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09")
-COSYVOICE_DIR = _env_path("COSYVOICE_DIR", _HOME / "tts-work" / "CosyVoice")
+COSYVOICE_DIR = _env_path(
+    "COSYVOICE_DIR", ROOT / "third_party" / "CosyVoice")
+TTS_MODEL_DIR = _env_path(
+    "TTS_MODEL_DIR", ROOT / "models" / "Fun-CosyVoice3-0.5B")
 
 RECORD_SH = (importlib.resources.files("wifi_security.cases")
              / "record_window.sh")
@@ -59,5 +62,3 @@ RECORD_SH = (importlib.resources.files("wifi_security.cases")
 VOICE_PROMPT_WAV = _env_path(
     "VOICE_PROMPT_WAV", _HOME / "tts-work" / "voiceclone2" / "prompt-part3-original.wav")
 SHAPE_ONE = _env_path("SHAPE_ONE", _HOME / "tts-work" / "shape_one.py")
-COSY_VENV_PYTHON = _env_path(
-    "COSY_VENV_PYTHON", _HOME / "tts-work" / "cosy-venv" / "bin" / "python")
